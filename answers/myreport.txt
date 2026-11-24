@@ -1702,3 +1702,638 @@ The experiment confirms that neither volatile memory accesses nor balanced distr
 Appropriate synchronization is required to prevent conflicting operations from corrupting shared data.
 
 These results establish the practical motivation for implementing and evaluating mutual-exclusion mechanisms in the subsequent tasks of the assignment.
+
+
+============================================================
+TASK 2: PETERSON'S LOCK
+============================================================
+
+1. OBJECTIVE
+------------------------------------------------------------
+
+The objective of Task 2 was to implement and evaluate
+Peterson's mutual exclusion algorithm for two threads.
+
+Three implementations were investigated:
+
+A. Plain Peterson's lock using ordinary int variables.
+
+B. Volatile Peterson's lock using volatile int variables.
+
+C. Fixed Peterson's lock using C11 atomic variables with
+   memory_order_seq_cst.
+
+The purpose was to investigate compiler optimizations,
+CPU memory ordering, race conditions, and the correctness
+of mutual exclusion.
+
+
+2. EXPERIMENTAL CONFIGURATION
+------------------------------------------------------------
+
+CPU: Intel Core i7-7700HQ
+Physical cores: 4
+Logical processors: 8
+Architecture: x86_64
+Compiler: GCC 11.4.0
+Environment: Linux container in a virtualized environment
+
+Number of threads: 2
+TOTAL_ITERS: 20,000,000
+C: 64
+
+Workload 1:
+    W = 1
+    Target F = 0.5
+
+Workload 2:
+    W = 10
+    Target F = 0.1
+
+Repetitions per configuration: 10
+Number of variants: 3
+Total number of experiments: 60
+
+Parallel execution timeout: 60 seconds
+
+Compiler flags:
+    -std=c11 -O2 -Wall -Wextra -pthread
+
+The workload parameters were selected using the calibration
+performed in Task 1a.
+
+
+3. IMPLEMENTATION
+------------------------------------------------------------
+
+The Peterson lock uses two shared variables:
+
+    occupied[2]
+    last
+
+The occupied array indicates whether each thread wants
+to enter or is executing inside the critical section.
+
+The last variable identifies the most recent thread
+to assign itself as the last requester.
+
+The basic lock implementation is:
+
+    int other = 1 - id;
+
+    occupied[id] = 1;
+    last = id;
+
+    while (occupied[other] == 1 && last == id)
+    {
+    }
+
+The unlock operation is:
+
+    occupied[id] = 0;
+
+When both threads request the lock, the last requester
+must wait for the other thread, assuming the required
+memory ordering guarantees are satisfied.
+
+The private work was executed outside the lock:
+
+    uint64_t h = private_work(i, W);
+
+The shared work was protected using Peterson's lock:
+
+    peterson_lock(id);
+    shared_work(&S, h, C);
+    peterson_unlock(id);
+
+This allows the private work to execute in parallel
+while the shared work is protected by mutual exclusion
+in the correct implementation.
+
+The two threads process different records:
+
+    Thread 0: 0, 2, 4, 6, ...
+    Thread 1: 1, 3, 5, 7, ...
+
+Each thread processes 10,000,000 records.
+
+A pthread barrier was used to synchronize the threads
+before the measurement.
+
+An atomic start flag was used to ensure that the workers
+started processing after the timer had been initialized.
+
+The execution time was measured using:
+
+    clock_gettime(CLOCK_MONOTONIC, ...);
+
+After the parallel execution, a separate serial reference
+was computed to verify the correctness of the results.
+
+The serial reference was excluded from the measured
+parallel execution time.
+
+
+4. CORRECTNESS CRITERIA
+------------------------------------------------------------
+
+The following values were checked after each completed run:
+
+1. Total number of processed records.
+2. All 64 histogram buckets.
+3. Maximum record score.
+4. Number of operations performed by each thread.
+
+Expected total:
+
+    20,000,000
+
+Expected histogram sum:
+
+    20,000,000 * 64 = 1,280,000,000
+
+Expected operations per thread:
+
+    10,000,000
+
+A run was marked as incorrect if any correctness check
+failed or if the execution exceeded the timeout.
+
+
+5. EXPERIMENTAL RESULTS
+------------------------------------------------------------
+
+Variant     F     Runs   Passed   Wrong   Timeout
+-------------------------------------------------
+Plain       0.5    10       0       0       10
+Plain       0.1    10       0       0       10
+
+Volatile    0.5    10       0      10        0
+Volatile    0.1    10       0      10        0
+
+Atomic      0.5    10      10       0        0
+Atomic      0.1    10      10       0        0
+-------------------------------------------------
+Total              60      20      20       20
+
+
+Correctness rates:
+
+Plain:       0/20  =   0%
+Volatile:    0/20  =   0%
+Atomic:     20/20  = 100%
+
+
+6. ANALYSIS OF THE PLAIN IMPLEMENTATION
+------------------------------------------------------------
+
+The plain implementation used ordinary int variables
+for occupied and last.
+
+All 20 experiments exceeded the 60-second timeout.
+
+No completed execution was obtained for either workload.
+
+The possible explanation is compiler optimization of
+the spin loop.
+
+The compiler may assume that ordinary variables are not
+modified concurrently in a program with defined behavior.
+
+Consequently, it may move memory reads outside the
+waiting loop or reuse previously loaded values.
+
+For example, the original loop:
+
+    while (occupied[other] == 1 && last == id)
+    {
+    }
+
+may conceptually behave like:
+
+    int a = occupied[other];
+    int b = last;
+
+    while (a == 1 && b == id)
+    {
+    }
+
+In this situation, the waiting thread may never observe
+that the other thread has released the lock.
+
+This optimization is known as loop hoisting.
+
+The ordinary shared lock variables also introduce data
+races under the C memory model, resulting in undefined
+behavior.
+
+The observed timeouts are consistent with this explanation.
+However, the exact compiler transformation must be
+confirmed by inspecting the generated assembly.
+
+
+7. ANALYSIS OF THE VOLATILE IMPLEMENTATION
+------------------------------------------------------------
+
+The volatile implementation used:
+
+    volatile int occupied[2];
+    volatile int last;
+
+The volatile qualifier makes the compiler preserve
+the relevant volatile memory accesses.
+
+Unlike the plain implementation, all 20 experiments
+completed without a timeout.
+
+However, every experiment produced incorrect results.
+
+For both workloads:
+
+    Expected total = 20,000,000
+    Actual total   = 10,000,000
+
+    Missing count  = 10,000,000
+    Relative error = 50%
+
+Both threads reported executing 10,000,000 iterations,
+but the final shared counter was incorrect.
+
+The volatile qualifier does not provide atomic operations
+or the inter-thread memory ordering guarantees required
+by Peterson's algorithm.
+
+The exact 50% counter error may also be influenced by
+compiler optimization of the ordinary shared counter,
+including register reuse or delayed stores.
+
+The precise cause of this repeated value cannot be
+established from the final counter alone.
+
+Nevertheless, the histogram results independently
+demonstrate that the shared state was corrupted.
+
+Histogram error results:
+
+F = 0.5:
+
+    Expected histogram sum: 1,280,000,000
+    Minimum missing updates: 20,474
+    Maximum missing updates: 57,778
+    Median missing updates: 41,050
+
+F = 0.1:
+
+    Expected histogram sum: 1,280,000,000
+    Minimum missing updates: 64,460
+    Maximum missing updates: 102,569
+    Median missing updates: 72,529
+
+All 64 histogram buckets were incorrect in every
+volatile experiment.
+
+The maximum score was also incorrect in 3 out of 10
+runs for F = 0.5 and 5 out of 10 runs for F = 0.1.
+
+Therefore, volatile alone was insufficient to implement
+a correct Peterson lock.
+
+
+8. CPU MEMORY REORDERING
+------------------------------------------------------------
+
+Modern processors use store buffers.
+
+When a processor executes a store instruction, the
+updated value may temporarily remain in its store buffer
+before becoming visible to another processor core.
+
+A subsequent load from another memory address may
+complete before the earlier store becomes globally
+visible.
+
+This behavior is called StoreLoad reordering.
+
+The following timeline illustrates a possible failure
+of Peterson's lock without sufficient memory ordering:
+
+Initial state:
+
+    occupied[0] = 0
+    occupied[1] = 0
+
+Thread 0                 Thread 1
+----------------------   ----------------------
+
+occupied[0] = 1          occupied[1] = 1
+(store buffered)         (store buffered)
+
+last = 0                 last = 1
+(store buffered)         (store buffered)
+
+Read occupied[1]         Read occupied[0]
+
+Observed value = 0       Observed value = 0
+
+Waiting condition        Waiting condition
+is false                 is false
+
+Enter critical section   Enter critical section
+
+------------------------------------------------
+Both threads enter the critical section.
+Mutual exclusion is violated.
+------------------------------------------------
+
+Because each processor may observe the previous value
+of the other thread's occupied variable, both threads
+can incorrectly enter the critical section.
+
+The volatile qualifier does not prevent this hardware
+memory ordering behavior.
+
+The timeline describes a possible execution, rather
+than a directly measured trace of the processor.
+
+The corrupted shared data observed in our experiments
+is consistent with insufficient synchronization.
+
+
+9. ANALYSIS OF THE ATOMIC IMPLEMENTATION
+------------------------------------------------------------
+
+The fixed implementation used C11 atomic variables:
+
+    atomic_int occupied[2];
+    atomic_int last;
+
+All lock-related atomic loads and stores used:
+
+    memory_order_seq_cst
+
+Sequential consistency provides a single total order
+for sequentially consistent atomic operations that
+respects the required program ordering.
+
+This prevents the problematic observations that can
+violate the mutual exclusion property of Peterson's
+algorithm.
+
+All 20 atomic experiments passed every correctness check.
+
+For all runs:
+
+    Expected total: 20,000,000
+    Actual total:   20,000,000
+
+    Expected histogram: 1,280,000,000
+    Actual histogram:   1,280,000,000
+
+    Mismatched histogram buckets: 0
+
+    Thread 0 operations: 10,000,000
+    Thread 1 operations: 10,000,000
+
+Maximum score:
+
+    W = 1:
+    Expected: 18446743028858223849
+    Actual:   18446743028858223849
+
+    W = 10:
+    Expected: 18446743191332063255
+    Actual:   18446743191332063255
+
+No incorrect results or timeouts were observed.
+
+The experimental results support the correctness of
+the fixed implementation. The theoretical guarantee
+comes from Peterson's algorithm combined with the
+required atomic memory ordering, rather than from
+testing alone.
+
+
+10. EXECUTION TIME
+------------------------------------------------------------
+
+Median time of completed executions:
+
+Variant       F = 0.5       F = 0.1
+----------------------------------------
+Plain         Timeout       Timeout
+Volatile      4.387795 s    9.516363 s
+Atomic        5.082966 s    9.794674 s
+
+The volatile execution times correspond to incorrect
+results and must not be treated as valid performance
+measurements of a correct lock.
+
+The atomic implementation introduces additional
+synchronization and memory ordering costs.
+
+However, this cost is necessary to ensure correctness.
+
+The median successful execution time is undefined
+for both the plain and volatile implementations,
+because neither produced a successful execution.
+
+
+11. SPEEDUP OF THE ATOMIC IMPLEMENTATION
+------------------------------------------------------------
+
+Using the serial reference times from Task 1a:
+
+    F = 0.5:
+    T_serial = 3.458347 seconds
+    T_atomic = 5.082966 seconds
+
+    Speedup = T_serial / T_atomic
+            = 0.680
+
+    F = 0.1:
+    T_serial = 18.294570 seconds
+    T_atomic = 9.794674 seconds
+
+    Speedup = T_serial / T_atomic
+            = 1.868
+
+For F = 0.5, the parallel implementation was slower
+than the serial reference.
+
+The likely explanation is that lock acquisition,
+lock release, contention, cache coherence, and
+busy waiting introduced significant overhead.
+
+For F = 0.1, a larger portion of the workload could
+execute independently outside the critical section.
+
+This produced a higher observed speedup.
+
+The small difference between the observed speedup
+and the ideal Amdahl bound calculated using the target
+serial fraction can be influenced by calibration and
+measurement variability.
+
+These speedups are descriptive comparisons with the
+previous serial baseline. More detailed scalability
+analysis will be performed in Task 4.
+
+
+12. CPU TIME AND CONTEXT SWITCHES
+------------------------------------------------------------
+
+Median resource measurements for the atomic version:
+
+Metric                       F = 0.5       F = 0.1
+----------------------------------------------------
+Wall-clock time (s)          5.082966      9.794674
+
+CPU time (s)                10.157821     19.573495
+
+Task clock fallback (ms)    10157.821     19573.495
+
+Context switches            15.5          26.5
+----------------------------------------------------
+
+The accumulated CPU time was approximately twice
+the wall-clock time.
+
+This is consistent with two worker threads consuming
+CPU time concurrently.
+
+However, CPU time includes both useful computation
+and time spent actively waiting for the lock.
+
+The context-switch values represent medians over
+ten executions and therefore may be fractional.
+
+
+13. PERFORMANCE COUNTER LIMITATION
+------------------------------------------------------------
+
+The perf tool was unavailable in the experimental
+virtualized environment.
+
+Consequently, hardware performance counters such as
+cycles, instructions, and cache misses could not
+be collected.
+
+Instead, the following measurements were recorded:
+
+    Wall-clock execution time
+    User and system CPU time
+    Voluntary context switches
+    Involuntary context switches
+    Total context switches
+
+The getrusage system call was used to obtain the
+resource measurements for the parallel execution.
+
+The accumulated CPU time was reported as a fallback
+for task-clock.
+
+This limitation is consistent with the VM/WSL
+instructions provided in the homework specification.
+
+
+14. HYPOTHESIS AND EXPERIMENTAL VALIDATION
+------------------------------------------------------------
+
+Hypothesis 1:
+
+Observation:
+    The plain implementation timed out in every run.
+
+Explanation:
+    Compiler optimization may prevent the spin loop
+    from observing updates made by another thread.
+
+Test:
+    Compare the plain and volatile implementations
+    using the same workload and optimization level.
+    Inspect the generated plain assembly.
+
+Measured result:
+    Plain: 20 timeouts.
+    Volatile: 0 timeouts.
+
+Conclusion:
+    The observations support the proposed compiler
+    optimization explanation. Assembly inspection
+    is needed to confirm the exact transformation.
+
+
+Hypothesis 2:
+
+Observation:
+    The volatile implementation completed but
+    produced incorrect shared data.
+
+Explanation:
+    Volatile does not provide sufficient atomicity
+    or memory ordering for mutual exclusion.
+
+Test:
+    Compare volatile variables against sequentially
+    consistent atomic variables.
+
+Measured result:
+    Volatile: 0 correct executions out of 20.
+    Atomic: 20 correct executions out of 20.
+
+Conclusion:
+    The experiment supports the need for proper
+    atomic memory ordering.
+
+
+Hypothesis 3:
+
+Observation:
+    The atomic implementation achieved a higher
+    speedup for F = 0.1 than for F = 0.5.
+
+Explanation:
+    A larger private workload reduces the relative
+    importance of synchronization overhead and
+    allows more work to execute in parallel.
+
+Test:
+    Compare the median execution times relative to
+    the corresponding serial baselines.
+
+Measured result:
+    Speedup for F = 0.5: 0.680
+    Speedup for F = 0.1: 1.868
+
+Conclusion:
+    The measured results support the hypothesis.
+    Further experiments are required to separate
+    individual sources of synchronization overhead.
+
+
+15. FINAL CONCLUSION
+------------------------------------------------------------
+
+The experiments demonstrated that Peterson's algorithm
+requires appropriate compiler and processor memory
+ordering guarantees.
+
+The plain implementation failed to complete all
+20 experiments.
+
+The volatile implementation completed all experiments
+but produced incorrect shared data in every run.
+
+The sequentially consistent atomic implementation
+successfully completed all 20 experiments and passed
+every correctness check.
+
+These results demonstrate that volatile is not a
+substitute for atomic synchronization.
+
+Correctness must be established before comparing
+the performance of different lock implementations.
+
+============================================================
+END OF TASK 2
+============================================================

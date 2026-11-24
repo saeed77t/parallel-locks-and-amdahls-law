@@ -1,0 +1,509 @@
+
+========================================
+VARIANT: plain
+========================================
+===== LOCK FUNCTION =====
+peterson_lock:
+.LFB41:
+	.cfi_startproc
+	endbr64
+	leaq	occupied(%rip), %rdx
+	movslq	%edi, %rax
+	movl	%edi, last(%rip)
+	movl	$1, (%rdx,%rax,4)
+	movl	$1, %eax
+	subl	%edi, %eax
+	cltq
+	cmpl	$1, (%rdx,%rax,4)
+	jne	.L39
+.L38:
+	jmp	.L38
+	.p2align 4,,10
+	.p2align 3
+.L39:
+	ret
+	.cfi_endproc
+.LFE41:
+	.size	peterson_lock, .-peterson_lock
+===== UNLOCK FUNCTION =====
+peterson_unlock:
+.LFB42:
+	.cfi_startproc
+	endbr64
+	movslq	%edi, %rdi
+	leaq	occupied(%rip), %rax
+	movl	$0, (%rax,%rdi,4)
+	ret
+	.cfi_endproc
+.LFE42:
+	.size	peterson_unlock, .-peterson_unlock
+===== WORKER FUNCTION =====
+worker:
+.LFB43:
+	.cfi_startproc
+	endbr64
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	.cfi_offset 15, -16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	.cfi_offset 14, -24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	.cfi_offset 13, -32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	.cfi_offset 12, -40
+	pushq	%rbp
+	.cfi_def_cfa_offset 48
+	.cfi_offset 6, -48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset 3, -56
+	subq	$56, %rsp
+	.cfi_def_cfa_offset 112
+	movl	(%rdi), %eax
+	leaq	barrier(%rip), %rdi
+	movl	%eax, 36(%rsp)
+	call	pthread_barrier_wait@PLT
+	.p2align 4,,10
+	.p2align 3
+.L15:
+	movl	go(%rip), %eax
+	testl	%eax, %eax
+	je	.L15
+	movslq	36(%rsp), %r14
+	cmpq	$19999999, %r14
+	ja	.L22
+	movl	W(%rip), %ebx
+	movl	$1, %ebp
+	movb	$0, 35(%rsp)
+	movq	%r14, %r12
+	subl	%r14d, %ebp
+	leaq	S(%rip), %r15
+	movabsq	$1442695040888963407, %r13
+	movl	%ebx, 20(%rsp)
+	movq	512+S(%rip), %rbx
+	movslq	%ebp, %rax
+	movabsq	$6364136223846793005, %rbp
+	movq	%rax, 24(%rsp)
+	movq	%rbx, 40(%rsp)
+	movq	520+S(%rip), %rbx
+	movq	%rbx, 8(%rsp)
+	leaq	occupied(%rip), %rbx
+	.p2align 4,,10
+	.p2align 3
+.L20:
+	movl	20(%rsp), %esi
+	movq	%r12, %rdi
+	call	private_work
+	movq	24(%rsp), %rdi
+	movl	$1, (%rbx,%r14,4)
+	cmpl	$1, (%rbx,%rdi,4)
+	jne	.L33
+.L31:
+	jmp	.L31
+	.p2align 4,,10
+	.p2align 3
+.L33:
+	movq	%rax, %rdx
+	movl	$64, %ecx
+	.p2align 4,,10
+	.p2align 3
+.L18:
+	imulq	%rbp, %rdx
+	addq	%r13, %rdx
+	movq	%rdx, %rsi
+	shrq	$58, %rsi
+	addq	$1, (%r15,%rsi,8)
+	subl	$1, %ecx
+	jne	.L18
+	cmpq	8(%rsp), %rax
+	jbe	.L19
+	movq	%rax, 8(%rsp)
+	movb	$1, 35(%rsp)
+.L19:
+	addq	$2, %r12
+	movl	$0, (%rbx,%r14,4)
+	cmpq	$19999999, %r12
+	jbe	.L20
+	movl	$19999999, %eax
+	movq	40(%rsp), %rbx
+	subq	%r14, %rax
+	shrq	%rax
+	cmpb	$0, 35(%rsp)
+	leaq	1(%rax), %rdx
+	leaq	1(%rbx,%rax), %rax
+	movl	36(%rsp), %ebx
+	movl	%ebx, last(%rip)
+	je	.L21
+	movq	8(%rsp), %rbx
+	movq	%rbx, 520+S(%rip)
+.L21:
+	movq	%rax, 512+S(%rip)
+.L16:
+	leaq	operations(%rip), %rax
+	movq	%rdx, (%rax,%r14,8)
+	addq	$56, %rsp
+	.cfi_remember_state
+	.cfi_def_cfa_offset 56
+	xorl	%eax, %eax
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+.L22:
+	.cfi_restore_state
+	xorl	%edx, %edx
+	jmp	.L16
+	.cfi_endproc
+.LFE43:
+	.size	worker, .-worker
+
+========================================
+VARIANT: volatile
+========================================
+===== LOCK FUNCTION =====
+peterson_lock:
+.LFB41:
+	.cfi_startproc
+	endbr64
+	movl	$1, %edx
+	leaq	occupied(%rip), %rcx
+	movslq	%edi, %rax
+	subl	%edi, %edx
+	movl	$1, (%rcx,%rax,4)
+	movslq	%edx, %rdx
+	movl	%edi, last(%rip)
+	jmp	.L38
+	.p2align 4,,10
+	.p2align 3
+.L40:
+	movl	last(%rip), %eax
+	cmpl	%edi, %eax
+	jne	.L36
+.L38:
+	movl	(%rcx,%rdx,4), %eax
+	cmpl	$1, %eax
+	je	.L40
+.L36:
+	ret
+	.cfi_endproc
+.LFE41:
+	.size	peterson_lock, .-peterson_lock
+===== UNLOCK FUNCTION =====
+peterson_unlock:
+.LFB42:
+	.cfi_startproc
+	endbr64
+	movslq	%edi, %rdi
+	leaq	occupied(%rip), %rax
+	movl	$0, (%rax,%rdi,4)
+	ret
+	.cfi_endproc
+.LFE42:
+	.size	peterson_unlock, .-peterson_unlock
+===== WORKER FUNCTION =====
+worker:
+.LFB43:
+	.cfi_startproc
+	endbr64
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	.cfi_offset 15, -16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	.cfi_offset 14, -24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	.cfi_offset 13, -32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	.cfi_offset 12, -40
+	pushq	%rbp
+	.cfi_def_cfa_offset 48
+	.cfi_offset 6, -48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset 3, -56
+	subq	$56, %rsp
+	.cfi_def_cfa_offset 112
+	movl	(%rdi), %r15d
+	leaq	barrier(%rip), %rdi
+	call	pthread_barrier_wait@PLT
+	.p2align 4,,10
+	.p2align 3
+.L15:
+	movl	go(%rip), %eax
+	testl	%eax, %eax
+	je	.L15
+	movslq	%r15d, %r13
+	cmpq	$19999999, %r13
+	ja	.L22
+	movl	W(%rip), %eax
+	movl	$1, %ecx
+	movb	$0, 39(%rsp)
+	leaq	occupied(%rip), %r14
+	subl	%r15d, %ecx
+	movq	%r13, %r9
+	leaq	S(%rip), %rbx
+	movabsq	$6364136223846793005, %r12
+	movl	%eax, 32(%rsp)
+	movslq	%ecx, %rcx
+	movq	512+S(%rip), %rax
+	movabsq	$1442695040888963407, %rbp
+	movq	%rax, 40(%rsp)
+	movq	520+S(%rip), %rax
+	movq	%rax, 24(%rsp)
+	.p2align 4,,10
+	.p2align 3
+.L20:
+	movl	32(%rsp), %esi
+	movq	%r13, %rdi
+	movq	%r9, 16(%rsp)
+	movq	%rcx, 8(%rsp)
+	call	private_work
+	movq	16(%rsp), %r9
+	movq	8(%rsp), %rcx
+	movq	%rax, %r10
+	movl	$1, (%r14,%r9,4)
+	movl	%r15d, last(%rip)
+	jmp	.L18
+	.p2align 4,,10
+	.p2align 3
+.L35:
+	movl	last(%rip), %eax
+	cmpl	%eax, %r15d
+	jne	.L23
+.L18:
+	movl	(%r14,%rcx,4), %eax
+	cmpl	$1, %eax
+	je	.L35
+.L23:
+	movq	%r10, %rax
+	movl	$64, %edx
+	.p2align 4,,10
+	.p2align 3
+.L28:
+	imulq	%r12, %rax
+	addq	%rbp, %rax
+	movq	%rax, %rsi
+	shrq	$58, %rsi
+	addq	$1, (%rbx,%rsi,8)
+	subl	$1, %edx
+	jne	.L28
+	cmpq	%r10, 24(%rsp)
+	jnb	.L19
+	movq	%r10, 24(%rsp)
+	movb	$1, 39(%rsp)
+.L19:
+	addq	$2, %r13
+	movl	$0, (%r14,%r9,4)
+	cmpq	$19999999, %r13
+	jbe	.L20
+	movl	$19999999, %eax
+	movq	40(%rsp), %rdi
+	movq	%r9, %r13
+	subq	%r9, %rax
+	shrq	%rax
+	cmpb	$0, 39(%rsp)
+	leaq	1(%rax), %rdx
+	leaq	1(%rdi,%rax), %rax
+	je	.L21
+	movq	24(%rsp), %rdi
+	movq	%rdi, 520+S(%rip)
+.L21:
+	movq	%rax, 512+S(%rip)
+.L16:
+	leaq	operations(%rip), %rax
+	movq	%rdx, (%rax,%r13,8)
+	addq	$56, %rsp
+	.cfi_remember_state
+	.cfi_def_cfa_offset 56
+	xorl	%eax, %eax
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+.L22:
+	.cfi_restore_state
+	xorl	%edx, %edx
+	jmp	.L16
+	.cfi_endproc
+.LFE43:
+	.size	worker, .-worker
+
+========================================
+VARIANT: atomic
+========================================
+===== LOCK FUNCTION =====
+peterson_lock:
+.LFB41:
+	.cfi_startproc
+	endbr64
+	movl	$1, %eax
+	movslq	%edi, %rcx
+	leaq	occupied(%rip), %rdx
+	movl	%eax, %esi
+	xchgl	(%rdx,%rcx,4), %esi
+	movl	%edi, %ecx
+	xchgl	last(%rip), %ecx
+	subl	%edi, %eax
+	cltq
+	leaq	(%rdx,%rax,4), %rdx
+	jmp	.L16
+	.p2align 4,,10
+	.p2align 3
+.L18:
+	movl	last(%rip), %eax
+	cmpl	%edi, %eax
+	jne	.L14
+.L16:
+	movl	(%rdx), %eax
+	cmpl	$1, %eax
+	je	.L18
+.L14:
+	ret
+	.cfi_endproc
+.LFE41:
+	.size	peterson_lock, .-peterson_lock
+===== UNLOCK FUNCTION =====
+peterson_unlock:
+.LFB42:
+	.cfi_startproc
+	endbr64
+	movslq	%edi, %rdi
+	leaq	occupied(%rip), %rdx
+	xorl	%eax, %eax
+	xchgl	(%rdx,%rdi,4), %eax
+	ret
+	.cfi_endproc
+.LFE42:
+	.size	peterson_unlock, .-peterson_unlock
+===== WORKER FUNCTION =====
+worker:
+.LFB43:
+	.cfi_startproc
+	endbr64
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	.cfi_offset 15, -16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	.cfi_offset 14, -24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	.cfi_offset 13, -32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	.cfi_offset 12, -40
+	pushq	%rbp
+	.cfi_def_cfa_offset 48
+	.cfi_offset 6, -48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset 3, -56
+	subq	$24, %rsp
+	.cfi_def_cfa_offset 80
+	movl	(%rdi), %ebp
+	leaq	barrier(%rip), %rdi
+	call	pthread_barrier_wait@PLT
+	.p2align 4,,10
+	.p2align 3
+.L20:
+	movl	go(%rip), %eax
+	testl	%eax, %eax
+	je	.L20
+	movslq	%ebp, %rbx
+	movq	%rbx, 8(%rsp)
+	cmpq	$19999999, %rbx
+	ja	.L25
+	leaq	occupied(%rip), %rax
+	xorl	%r12d, %r12d
+	leaq	S(%rip), %r14
+	movabsq	$6364136223846793005, %r13
+	movabsq	$1442695040888963407, %r15
+	leaq	(%rax,%rbx,4), %rax
+	movq	%rax, (%rsp)
+	.p2align 4,,10
+	.p2align 3
+.L24:
+	movl	W(%rip), %esi
+	movq	%rbx, %rdi
+	call	private_work
+	movl	%ebp, %edi
+	movq	%rax, %r10
+	call	peterson_lock
+	movq	%r10, %rdx
+	movl	$64, %ecx
+	.p2align 4,,10
+	.p2align 3
+.L22:
+	imulq	%r13, %rdx
+	addq	%r15, %rdx
+	movq	%rdx, %rsi
+	shrq	$58, %rsi
+	addq	$1, (%r14,%rsi,8)
+	subl	$1, %ecx
+	jne	.L22
+	addq	$1, 512+S(%rip)
+	cmpq	520+S(%rip), %r10
+	jbe	.L23
+	movq	%r10, 520+S(%rip)
+.L23:
+	movl	%r12d, %edi
+	movq	(%rsp), %rax
+	xchgl	(%rax), %edi
+	addq	$2, %rbx
+	cmpq	$19999999, %rbx
+	jbe	.L24
+	movl	$19999999, %eax
+	subq	8(%rsp), %rax
+	shrq	%rax
+	addq	$1, %rax
+.L21:
+	movq	8(%rsp), %rdi
+	leaq	operations(%rip), %rdx
+	movq	%rax, (%rdx,%rdi,8)
+	addq	$24, %rsp
+	.cfi_remember_state
+	.cfi_def_cfa_offset 56
+	xorl	%eax, %eax
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+.L25:
+	.cfi_restore_state
+	xorl	%eax, %eax
+	jmp	.L21
+	.cfi_endproc
+.LFE43:
+	.size	worker, .-worker
