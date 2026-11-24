@@ -1,0 +1,8 @@
+task2.c:139:1: error: expected identifier or '(' before '==' token
+  139 | ==
+      | ^~
+task2.c: In function 'main':
+task2.c:230:32: error: 'worker' undeclared (first use in this function)
+  230 |             &threads[t], NULL, worker, &ids[t]
+      |                                ^~~~~~
+task2.c:230:32: note: each undeclared identifier is reported only once for each function it appears in

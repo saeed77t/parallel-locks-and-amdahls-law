@@ -1,0 +1,1 @@
+pid 290649's current affinity list: 0-7

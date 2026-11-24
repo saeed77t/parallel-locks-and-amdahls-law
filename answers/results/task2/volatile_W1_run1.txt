@@ -1,0 +1,27 @@
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 1
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.639475 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279945163
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446741018804854860
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.276694 seconds
+Task clock (fallback): 9276.694 ms
+Voluntary context switches: 2
+Involuntary context switches: 14
+Total context switches: 16
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,1,4.639475,10000000,10000000,0
+DETAIL,peterson_volatile,1,1,20000000,10000000,1280000000,1279945163,64,18446743028858223849,18446741018804854860,0

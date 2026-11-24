@@ -1,0 +1,16 @@
+122:	leaq	occupied(%rip), %r14
+146:	movl	%r15d, last(%rip)
+151:	movl	last(%rip), %eax
+228:	leaq	occupied(%rip), %rcx
+233:	movl	%edi, last(%rip)
+238:	movl	last(%rip), %eax
+258:	leaq	occupied(%rip), %rax
+508:	xchgl	go(%rip), %eax
+866:	.globl	last
+868:	.type	last, @object
+869:	.size	last, 4
+870:last:
+872:	.globl	occupied
+874:	.type	occupied, @object
+875:	.size	occupied, 8
+876:occupied:

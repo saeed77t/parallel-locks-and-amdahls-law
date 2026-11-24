@@ -1,0 +1,2 @@
+lock,W,run,expected_total,actual_total,expected_hist,actual_hist,mismatched_buckets,expected_max,actual_max,ok
+peterson_atomic,1,1,100000,100000,6400000,6400000,0,18446677706497406318,18446677706497406318,1

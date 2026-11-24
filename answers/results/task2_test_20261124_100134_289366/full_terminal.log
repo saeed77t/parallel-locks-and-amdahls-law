@@ -1,0 +1,118 @@
+===== SYSTEM INFORMATION =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+Iterations: 100000
+Repetitions: 1
+Variants: 2
+Workloads: 1
+Perf unavailable.
+Using getrusage CPU time and context switches.
+
+===== COMPILING atomic =====
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 1 / 1
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 1
+Iterations: 100000
+
+===== RESULTS =====
+Time: 0.030131 seconds
+Expected total: 100000
+Actual total: 100000
+Expected histogram: 6400000
+Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446677706497406318
+Actual max: 18446677706497406318
+Thread 0 operations: 50000
+Thread 1 operations: 50000
+CPU time: 0.056079 seconds
+Task clock (fallback): 56.079 ms
+Voluntary context switches: 1
+Involuntary context switches: 0
+Total context switches: 1
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,1,0.030131,50000,50000,1
+DETAIL,peterson_atomic,1,1,100000,100000,6400000,6400000,0,18446677706497406318,18446677706497406318,1
+
+===== ALL RAW RESULTS =====
+lock,N,F,run,time_s,ops_min,ops_max,ok
+peterson_atomic,2,0.5,1,0.030131,50000,50000,1
+
+===== DETAILED CORRECTNESS =====
+lock,W,run,expected_total,actual_total,expected_hist,actual_hist,mismatched_buckets,expected_max,actual_max,ok
+peterson_atomic,1,1,100000,100000,6400000,6400000,0,18446677706497406318,18446677706497406318,1
+
+=================================
+Lock: peterson_atomic
+F: 0.5
+Total runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+All correct: YES
+Median successful time: 0.030131
+=================================
+
+===== FINAL SUMMARY =====
+lock,F,runs,passed,wrong_result,timeouts,other_errors,all_correct,median_pass_time_s
+peterson_atomic,0.5,1,1,0,0,0,YES,0.030131
+
+All results saved in: results/task2_test_20261124_100134_289366

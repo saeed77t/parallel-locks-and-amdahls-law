@@ -1,0 +1,2 @@
+lock,F,runs,passed,wrong_result,timeouts,other_errors,all_correct,median_pass_time_s
+peterson_atomic,0.5,1,1,0,0,0,YES,0.030131

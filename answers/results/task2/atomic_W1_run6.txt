@@ -1,0 +1,27 @@
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 6
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.424175 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.841210 seconds
+Task clock (fallback): 8841.210 ms
+Voluntary context switches: 1
+Involuntary context switches: 13
+Total context switches: 14
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,6,4.424175,10000000,10000000,1
+DETAIL,peterson_atomic,1,6,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1

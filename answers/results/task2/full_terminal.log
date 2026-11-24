@@ -1,0 +1,1971 @@
+===== SYSTEM INFORMATION =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+Iterations: 20000000
+Repetitions: 10
+Variants: 0 1 2
+Workloads: 1 10
+Perf unavailable.
+Using getrusage CPU time and context switches.
+
+===== COMPILING plain =====
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 1 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 1
+Iterations: 20000000
+./run_task2.sh: line 223: 290696 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     290697 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 2 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 2
+Iterations: 20000000
+./run_task2.sh: line 223: 291273 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     291274 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 3 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 3
+Iterations: 20000000
+./run_task2.sh: line 223: 291854 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     291855 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 4 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 4
+Iterations: 20000000
+./run_task2.sh: line 223: 292428 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     292429 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 5 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 5
+Iterations: 20000000
+./run_task2.sh: line 223: 293011 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     293012 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 6 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 6
+Iterations: 20000000
+./run_task2.sh: line 223: 293588 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     293589 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 7 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 7
+Iterations: 20000000
+./run_task2.sh: line 223: 294169 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     294170 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 8 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 8
+Iterations: 20000000
+./run_task2.sh: line 223: 294750 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     294751 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 9 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 9
+Iterations: 20000000
+./run_task2.sh: line 223: 295324 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     295325 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 1
+F: 0.5
+RUN: 10 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 10
+Iterations: 20000000
+./run_task2.sh: line 223: 295910 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     295911 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 1 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 1
+Iterations: 20000000
+./run_task2.sh: line 223: 296485 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     296486 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 2 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 2
+Iterations: 20000000
+./run_task2.sh: line 223: 297066 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     297067 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 3 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 3
+Iterations: 20000000
+./run_task2.sh: line 223: 297640 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     297641 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 4 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 4
+Iterations: 20000000
+./run_task2.sh: line 223: 298224 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     298225 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 5 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 5
+Iterations: 20000000
+./run_task2.sh: line 223: 298798 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     298799 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 6 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 6
+Iterations: 20000000
+./run_task2.sh: line 223: 299381 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     299382 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 7 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 7
+Iterations: 20000000
+./run_task2.sh: line 223: 299955 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     299956 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 8 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 8
+Iterations: 20000000
+./run_task2.sh: line 223: 300539 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     300540 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 9 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 9
+Iterations: 20000000
+./run_task2.sh: line 223: 301116 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     301117 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+=================================
+LOCK: plain
+W: 10
+F: 0.1
+RUN: 10 / 10
+=================================
+Lock: peterson_plain
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 10
+Iterations: 20000000
+./run_task2.sh: line 223: 301687 Alarm clock             timeout 120s "./task2_$name" "$W" "$run" 2>&1
+     301688 Done                    | tee "$logfile"
+RESULT: timeout
+Exit status: 142
+
+===== COMPILING volatile =====
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 1 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 1
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.639475 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279945163
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446741018804854860
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.276694 seconds
+Task clock (fallback): 9276.694 ms
+Voluntary context switches: 2
+Involuntary context switches: 14
+Total context switches: 16
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,1,4.639475,10000000,10000000,0
+DETAIL,peterson_volatile,1,1,20000000,10000000,1280000000,1279945163,64,18446743028858223849,18446741018804854860,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 2 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 2
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.941903 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279948992
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446741018804854860
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.876767 seconds
+Task clock (fallback): 9876.767 ms
+Voluntary context switches: 2
+Involuntary context switches: 11
+Total context switches: 13
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,2,4.941903,10000000,10000000,0
+DETAIL,peterson_volatile,1,2,20000000,10000000,1280000000,1279948992,64,18446743028858223849,18446741018804854860,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 3 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 3
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.340249 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279969776
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446741018804854860
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.675708 seconds
+Task clock (fallback): 8675.708 ms
+Voluntary context switches: 2
+Involuntary context switches: 10
+Total context switches: 12
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,3,4.340249,10000000,10000000,0
+DETAIL,peterson_volatile,1,3,20000000,10000000,1280000000,1279969776,64,18446743028858223849,18446741018804854860,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 4 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 4
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.347278 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279972464
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.691169 seconds
+Task clock (fallback): 8691.169 ms
+Voluntary context switches: 1
+Involuntary context switches: 13
+Total context switches: 14
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,4,4.347278,10000000,10000000,0
+DETAIL,peterson_volatile,1,4,20000000,10000000,1280000000,1279972464,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 5 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 5
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.653002 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279942222
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.298048 seconds
+Task clock (fallback): 9298.048 ms
+Voluntary context switches: 1
+Involuntary context switches: 14
+Total context switches: 15
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,5,4.653002,10000000,10000000,0
+DETAIL,peterson_volatile,1,5,20000000,10000000,1280000000,1279942222,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 6 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 6
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.822664 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279948420
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.636635 seconds
+Task clock (fallback): 9636.635 ms
+Voluntary context switches: 1
+Involuntary context switches: 15
+Total context switches: 16
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,6,4.822664,10000000,10000000,0
+DETAIL,peterson_volatile,1,6,20000000,10000000,1280000000,1279948420,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 7 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 7
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.291999 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279979526
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.576082 seconds
+Task clock (fallback): 8576.082 ms
+Voluntary context switches: 1
+Involuntary context switches: 13
+Total context switches: 14
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,7,4.291999,10000000,10000000,0
+DETAIL,peterson_volatile,1,7,20000000,10000000,1280000000,1279979526,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 8 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 8
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.151448 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279962397
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.302194 seconds
+Task clock (fallback): 8302.194 ms
+Voluntary context switches: 1
+Involuntary context switches: 7
+Total context switches: 8
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,8,4.151448,10000000,10000000,0
+DETAIL,peterson_volatile,1,8,20000000,10000000,1280000000,1279962397,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 9 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 9
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.407413 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279970275
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.809413 seconds
+Task clock (fallback): 8809.413 ms
+Voluntary context switches: 1
+Involuntary context switches: 12
+Total context switches: 13
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,9,4.407413,10000000,10000000,0
+DETAIL,peterson_volatile,1,9,20000000,10000000,1280000000,1279970275,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 1
+F: 0.5
+RUN: 10 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 10
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.368176 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279955503
+Mismatched buckets: 64
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.729165 seconds
+Task clock (fallback): 8729.165 ms
+Voluntary context switches: 1
+Involuntary context switches: 9
+Total context switches: 10
+Correctness: FAIL
+CSV,peterson_volatile,2,0.5,10,4.368176,10000000,10000000,0
+DETAIL,peterson_volatile,1,10,20000000,10000000,1280000000,1279955503,64,18446743028858223849,18446743028858223849,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 1 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 1
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.507342 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279915985
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.004815 seconds
+Task clock (fallback): 19004.815 ms
+Voluntary context switches: 1
+Involuntary context switches: 28
+Total context switches: 29
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,1,9.507342,10000000,10000000,0
+DETAIL,peterson_volatile,10,1,20000000,10000000,1280000000,1279915985,64,18446743191332063255,18446743191332063255,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 2 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 2
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.524170 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279927806
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446734391739521759
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.025451 seconds
+Task clock (fallback): 19025.451 ms
+Voluntary context switches: 2
+Involuntary context switches: 23
+Total context switches: 25
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,2,9.524170,10000000,10000000,0
+DETAIL,peterson_volatile,10,2,20000000,10000000,1280000000,1279927806,64,18446743191332063255,18446734391739521759,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 3 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 3
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.807419 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279897431
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446734391739521759
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.595021 seconds
+Task clock (fallback): 19595.021 ms
+Voluntary context switches: 2
+Involuntary context switches: 30
+Total context switches: 32
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,3,9.807419,10000000,10000000,0
+DETAIL,peterson_volatile,10,3,20000000,10000000,1280000000,1279897431,64,18446743191332063255,18446734391739521759,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 4 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 4
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.768940 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279906481
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.519343 seconds
+Task clock (fallback): 19519.343 ms
+Voluntary context switches: 1
+Involuntary context switches: 32
+Total context switches: 33
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,4,9.768940,10000000,10000000,0
+DETAIL,peterson_volatile,10,4,20000000,10000000,1280000000,1279906481,64,18446743191332063255,18446743191332063255,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 5 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 5
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.494980 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279927136
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 18.966163 seconds
+Task clock (fallback): 18966.163 ms
+Voluntary context switches: 1
+Involuntary context switches: 23
+Total context switches: 24
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,5,9.494980,10000000,10000000,0
+DETAIL,peterson_volatile,10,5,20000000,10000000,1280000000,1279927136,64,18446743191332063255,18446743191332063255,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 6 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 6
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.544660 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279926931
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.062415 seconds
+Task clock (fallback): 19062.415 ms
+Voluntary context switches: 1
+Involuntary context switches: 28
+Total context switches: 29
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,6,9.544660,10000000,10000000,0
+DETAIL,peterson_volatile,10,6,20000000,10000000,1280000000,1279926931,64,18446743191332063255,18446743191332063255,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 7 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 7
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.506143 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279930359
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446734391739521759
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 18.994608 seconds
+Task clock (fallback): 18994.608 ms
+Voluntary context switches: 2
+Involuntary context switches: 25
+Total context switches: 27
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,7,9.506143,10000000,10000000,0
+DETAIL,peterson_volatile,10,7,20000000,10000000,1280000000,1279930359,64,18446743191332063255,18446734391739521759,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 8 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 8
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.543353 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279927911
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446734391739521759
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.078343 seconds
+Task clock (fallback): 19078.343 ms
+Voluntary context switches: 2
+Involuntary context switches: 21
+Total context switches: 23
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,8,9.543353,10000000,10000000,0
+DETAIL,peterson_volatile,10,8,20000000,10000000,1280000000,1279927911,64,18446743191332063255,18446734391739521759,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 9 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 9
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.508555 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279932180
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 18.994456 seconds
+Task clock (fallback): 18994.456 ms
+Voluntary context switches: 1
+Involuntary context switches: 30
+Total context switches: 31
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,9,9.508555,10000000,10000000,0
+DETAIL,peterson_volatile,10,9,20000000,10000000,1280000000,1279932180,64,18446743191332063255,18446743191332063255,0
+
+=================================
+LOCK: volatile
+W: 10
+F: 0.1
+RUN: 10 / 10
+=================================
+Lock: peterson_volatile
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 10
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.506667 seconds
+Expected total: 20000000
+Actual total: 10000000
+Expected histogram: 1280000000
+Actual histogram: 1279935540
+Mismatched buckets: 64
+Expected max: 18446743191332063255
+Actual max: 18446734391739521759
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 18.998630 seconds
+Task clock (fallback): 18998.630 ms
+Voluntary context switches: 2
+Involuntary context switches: 20
+Total context switches: 22
+Correctness: FAIL
+CSV,peterson_volatile,2,0.1,10,9.506667,10000000,10000000,0
+DETAIL,peterson_volatile,10,10,20000000,10000000,1280000000,1279935540,64,18446743191332063255,18446734391739521759,0
+
+===== COMPILING atomic =====
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 1 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 1
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.097326 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 10.192136 seconds
+Task clock (fallback): 10192.136 ms
+Voluntary context switches: 1
+Involuntary context switches: 16
+Total context switches: 17
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,1,5.097326,10000000,10000000,1
+DETAIL,peterson_atomic,1,1,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 2 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 2
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.077830 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 10.146817 seconds
+Task clock (fallback): 10146.817 ms
+Voluntary context switches: 1
+Involuntary context switches: 11
+Total context switches: 12
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,2,5.077830,10000000,10000000,1
+DETAIL,peterson_atomic,1,2,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 3 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 3
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.964567 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.922985 seconds
+Task clock (fallback): 9922.985 ms
+Voluntary context switches: 1
+Involuntary context switches: 13
+Total context switches: 14
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,3,4.964567,10000000,10000000,1
+DETAIL,peterson_atomic,1,3,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 4 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 4
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.088102 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 10.168825 seconds
+Task clock (fallback): 10168.825 ms
+Voluntary context switches: 1
+Involuntary context switches: 12
+Total context switches: 13
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,4,5.088102,10000000,10000000,1
+DETAIL,peterson_atomic,1,4,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 5 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 5
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.002788 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.999466 seconds
+Task clock (fallback): 9999.466 ms
+Voluntary context switches: 2
+Involuntary context switches: 17
+Total context switches: 19
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,5,5.002788,10000000,10000000,1
+DETAIL,peterson_atomic,1,5,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 6 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 6
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.424175 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 8.841210 seconds
+Task clock (fallback): 8841.210 ms
+Voluntary context switches: 1
+Involuntary context switches: 13
+Total context switches: 14
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,6,4.424175,10000000,10000000,1
+DETAIL,peterson_atomic,1,6,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 7 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 7
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.090833 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 10.172937 seconds
+Task clock (fallback): 10172.937 ms
+Voluntary context switches: 2
+Involuntary context switches: 19
+Total context switches: 21
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,7,5.090833,10000000,10000000,1
+DETAIL,peterson_atomic,1,7,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 8 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 8
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 4.915851 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 9.824603 seconds
+Task clock (fallback): 9824.603 ms
+Voluntary context switches: 2
+Involuntary context switches: 19
+Total context switches: 21
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,8,4.915851,10000000,10000000,1
+DETAIL,peterson_atomic,1,8,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 9 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 9
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.351747 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 10.695228 seconds
+Task clock (fallback): 10695.228 ms
+Voluntary context switches: 2
+Involuntary context switches: 8
+Total context switches: 10
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,9,5.351747,10000000,10000000,1
+DETAIL,peterson_atomic,1,9,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 1
+F: 0.5
+RUN: 10 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 1
+C: 64
+F: 0.5
+Run: 10
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 5.204422 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743028858223849
+Actual max: 18446743028858223849
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 10.401116 seconds
+Task clock (fallback): 10401.116 ms
+Voluntary context switches: 2
+Involuntary context switches: 15
+Total context switches: 17
+Correctness: PASS
+CSV,peterson_atomic,2,0.5,10,5.204422,10000000,10000000,1
+DETAIL,peterson_atomic,1,10,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 1 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 1
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.742274 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.474976 seconds
+Task clock (fallback): 19474.976 ms
+Voluntary context switches: 2
+Involuntary context switches: 24
+Total context switches: 26
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,1,9.742274,10000000,10000000,1
+DETAIL,peterson_atomic,10,1,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 2 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 2
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.776570 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.538868 seconds
+Task clock (fallback): 19538.868 ms
+Voluntary context switches: 1
+Involuntary context switches: 23
+Total context switches: 24
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,2,9.776570,10000000,10000000,1
+DETAIL,peterson_atomic,10,2,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 3 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 3
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 10.275797 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 20.518290 seconds
+Task clock (fallback): 20518.290 ms
+Voluntary context switches: 2
+Involuntary context switches: 19
+Total context switches: 21
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,3,10.275797,10000000,10000000,1
+DETAIL,peterson_atomic,10,3,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 4 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 4
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.799761 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.578139 seconds
+Task clock (fallback): 19578.139 ms
+Voluntary context switches: 2
+Involuntary context switches: 22
+Total context switches: 24
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,4,9.799761,10000000,10000000,1
+DETAIL,peterson_atomic,10,4,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 5 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 5
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.730965 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.456021 seconds
+Task clock (fallback): 19456.021 ms
+Voluntary context switches: 2
+Involuntary context switches: 32
+Total context switches: 34
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,5,9.730965,10000000,10000000,1
+DETAIL,peterson_atomic,10,5,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 6 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 6
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 10.059883 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 20.099806 seconds
+Task clock (fallback): 20099.806 ms
+Voluntary context switches: 2
+Involuntary context switches: 32
+Total context switches: 34
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,6,10.059883,10000000,10000000,1
+DETAIL,peterson_atomic,10,6,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 7 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 7
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 10.066235 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 20.122850 seconds
+Task clock (fallback): 20122.850 ms
+Voluntary context switches: 2
+Involuntary context switches: 39
+Total context switches: 41
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,7,10.066235,10000000,10000000,1
+DETAIL,peterson_atomic,10,7,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 8 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 8
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.823858 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.635872 seconds
+Task clock (fallback): 19635.872 ms
+Voluntary context switches: 1
+Involuntary context switches: 30
+Total context switches: 31
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,8,9.823858,10000000,10000000,1
+DETAIL,peterson_atomic,10,8,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 9 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 9
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.789588 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.568850 seconds
+Task clock (fallback): 19568.850 ms
+Voluntary context switches: 1
+Involuntary context switches: 26
+Total context switches: 27
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,9,9.789588,10000000,10000000,1
+DETAIL,peterson_atomic,10,9,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+LOCK: atomic
+W: 10
+F: 0.1
+RUN: 10 / 10
+=================================
+Lock: peterson_atomic
+Threads: 2
+W: 10
+C: 64
+F: 0.1
+Run: 10
+Iterations: 20000000
+
+===== RESULTS =====
+Time: 9.768046 seconds
+Expected total: 20000000
+Actual total: 20000000
+Expected histogram: 1280000000
+Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255
+Actual max: 18446743191332063255
+Thread 0 operations: 10000000
+Thread 1 operations: 10000000
+CPU time: 19.517307 seconds
+Task clock (fallback): 19517.307 ms
+Voluntary context switches: 1
+Involuntary context switches: 23
+Total context switches: 24
+Correctness: PASS
+CSV,peterson_atomic,2,0.1,10,9.768046,10000000,10000000,1
+DETAIL,peterson_atomic,10,10,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+===== ALL RAW RESULTS =====
+lock,N,F,run,time_s,ops_min,ops_max,ok
+peterson_plain,2,0.5,1,timeout,,,0
+peterson_plain,2,0.5,2,timeout,,,0
+peterson_plain,2,0.5,3,timeout,,,0
+peterson_plain,2,0.5,4,timeout,,,0
+peterson_plain,2,0.5,5,timeout,,,0
+peterson_plain,2,0.5,6,timeout,,,0
+peterson_plain,2,0.5,7,timeout,,,0
+peterson_plain,2,0.5,8,timeout,,,0
+peterson_plain,2,0.5,9,timeout,,,0
+peterson_plain,2,0.5,10,timeout,,,0
+peterson_plain,2,0.1,1,timeout,,,0
+peterson_plain,2,0.1,2,timeout,,,0
+peterson_plain,2,0.1,3,timeout,,,0
+peterson_plain,2,0.1,4,timeout,,,0
+peterson_plain,2,0.1,5,timeout,,,0
+peterson_plain,2,0.1,6,timeout,,,0
+peterson_plain,2,0.1,7,timeout,,,0
+peterson_plain,2,0.1,8,timeout,,,0
+peterson_plain,2,0.1,9,timeout,,,0
+peterson_plain,2,0.1,10,timeout,,,0
+peterson_volatile,2,0.5,1,4.639475,10000000,10000000,0
+peterson_volatile,2,0.5,2,4.941903,10000000,10000000,0
+peterson_volatile,2,0.5,3,4.340249,10000000,10000000,0
+peterson_volatile,2,0.5,4,4.347278,10000000,10000000,0
+peterson_volatile,2,0.5,5,4.653002,10000000,10000000,0
+peterson_volatile,2,0.5,6,4.822664,10000000,10000000,0
+peterson_volatile,2,0.5,7,4.291999,10000000,10000000,0
+peterson_volatile,2,0.5,8,4.151448,10000000,10000000,0
+peterson_volatile,2,0.5,9,4.407413,10000000,10000000,0
+peterson_volatile,2,0.5,10,4.368176,10000000,10000000,0
+peterson_volatile,2,0.1,1,9.507342,10000000,10000000,0
+peterson_volatile,2,0.1,2,9.524170,10000000,10000000,0
+peterson_volatile,2,0.1,3,9.807419,10000000,10000000,0
+peterson_volatile,2,0.1,4,9.768940,10000000,10000000,0
+peterson_volatile,2,0.1,5,9.494980,10000000,10000000,0
+peterson_volatile,2,0.1,6,9.544660,10000000,10000000,0
+peterson_volatile,2,0.1,7,9.506143,10000000,10000000,0
+peterson_volatile,2,0.1,8,9.543353,10000000,10000000,0
+peterson_volatile,2,0.1,9,9.508555,10000000,10000000,0
+peterson_volatile,2,0.1,10,9.506667,10000000,10000000,0
+peterson_atomic,2,0.5,1,5.097326,10000000,10000000,1
+peterson_atomic,2,0.5,2,5.077830,10000000,10000000,1
+peterson_atomic,2,0.5,3,4.964567,10000000,10000000,1
+peterson_atomic,2,0.5,4,5.088102,10000000,10000000,1
+peterson_atomic,2,0.5,5,5.002788,10000000,10000000,1
+peterson_atomic,2,0.5,6,4.424175,10000000,10000000,1
+peterson_atomic,2,0.5,7,5.090833,10000000,10000000,1
+peterson_atomic,2,0.5,8,4.915851,10000000,10000000,1
+peterson_atomic,2,0.5,9,5.351747,10000000,10000000,1
+peterson_atomic,2,0.5,10,5.204422,10000000,10000000,1
+peterson_atomic,2,0.1,1,9.742274,10000000,10000000,1
+peterson_atomic,2,0.1,2,9.776570,10000000,10000000,1
+peterson_atomic,2,0.1,3,10.275797,10000000,10000000,1
+peterson_atomic,2,0.1,4,9.799761,10000000,10000000,1
+peterson_atomic,2,0.1,5,9.730965,10000000,10000000,1
+peterson_atomic,2,0.1,6,10.059883,10000000,10000000,1
+peterson_atomic,2,0.1,7,10.066235,10000000,10000000,1
+peterson_atomic,2,0.1,8,9.823858,10000000,10000000,1
+peterson_atomic,2,0.1,9,9.789588,10000000,10000000,1
+peterson_atomic,2,0.1,10,9.768046,10000000,10000000,1
+
+===== DETAILED CORRECTNESS =====
+lock,W,run,expected_total,actual_total,expected_hist,actual_hist,mismatched_buckets,expected_max,actual_max,ok
+peterson_volatile,1,1,20000000,10000000,1280000000,1279945163,64,18446743028858223849,18446741018804854860,0
+peterson_volatile,1,2,20000000,10000000,1280000000,1279948992,64,18446743028858223849,18446741018804854860,0
+peterson_volatile,1,3,20000000,10000000,1280000000,1279969776,64,18446743028858223849,18446741018804854860,0
+peterson_volatile,1,4,20000000,10000000,1280000000,1279972464,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,1,5,20000000,10000000,1280000000,1279942222,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,1,6,20000000,10000000,1280000000,1279948420,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,1,7,20000000,10000000,1280000000,1279979526,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,1,8,20000000,10000000,1280000000,1279962397,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,1,9,20000000,10000000,1280000000,1279970275,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,1,10,20000000,10000000,1280000000,1279955503,64,18446743028858223849,18446743028858223849,0
+peterson_volatile,10,1,20000000,10000000,1280000000,1279915985,64,18446743191332063255,18446743191332063255,0
+peterson_volatile,10,2,20000000,10000000,1280000000,1279927806,64,18446743191332063255,18446734391739521759,0
+peterson_volatile,10,3,20000000,10000000,1280000000,1279897431,64,18446743191332063255,18446734391739521759,0
+peterson_volatile,10,4,20000000,10000000,1280000000,1279906481,64,18446743191332063255,18446743191332063255,0
+peterson_volatile,10,5,20000000,10000000,1280000000,1279927136,64,18446743191332063255,18446743191332063255,0
+peterson_volatile,10,6,20000000,10000000,1280000000,1279926931,64,18446743191332063255,18446743191332063255,0
+peterson_volatile,10,7,20000000,10000000,1280000000,1279930359,64,18446743191332063255,18446734391739521759,0
+peterson_volatile,10,8,20000000,10000000,1280000000,1279927911,64,18446743191332063255,18446734391739521759,0
+peterson_volatile,10,9,20000000,10000000,1280000000,1279932180,64,18446743191332063255,18446743191332063255,0
+peterson_volatile,10,10,20000000,10000000,1280000000,1279935540,64,18446743191332063255,18446734391739521759,0
+peterson_atomic,1,1,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,2,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,3,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,4,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,5,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,6,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,7,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,8,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,9,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,1,10,20000000,20000000,1280000000,1280000000,0,18446743028858223849,18446743028858223849,1
+peterson_atomic,10,1,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,2,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,3,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,4,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,5,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,6,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,7,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,8,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,9,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+peterson_atomic,10,10,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,1
+
+=================================
+Lock: peterson_plain
+F: 0.5
+Total runs: 10
+Passed: 0
+Wrong results: 0
+Timeouts: 10
+Other errors: 0
+All correct: NO
+Median successful time: NA
+=================================
+
+=================================
+Lock: peterson_plain
+F: 0.1
+Total runs: 10
+Passed: 0
+Wrong results: 0
+Timeouts: 10
+Other errors: 0
+All correct: NO
+Median successful time: NA
+=================================
+
+=================================
+Lock: peterson_volatile
+F: 0.5
+Total runs: 10
+Passed: 0
+Wrong results: 10
+Timeouts: 0
+Other errors: 0
+All correct: NO
+Median successful time: NA
+=================================
+
+=================================
+Lock: peterson_volatile
+F: 0.1
+Total runs: 10
+Passed: 0
+Wrong results: 10
+Timeouts: 0
+Other errors: 0
+All correct: NO
+Median successful time: NA
+=================================
+
+=================================
+Lock: peterson_atomic
+F: 0.5
+Total runs: 10
+Passed: 10
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+All correct: YES
+Median successful time: 5.082966
+=================================
+
+=================================
+Lock: peterson_atomic
+F: 0.1
+Total runs: 10
+Passed: 10
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+All correct: YES
+Median successful time: 9.794674
+=================================
+
+===== FINAL SUMMARY =====
+lock,F,runs,passed,wrong_result,timeouts,other_errors,all_correct,median_pass_time_s
+peterson_plain,0.5,10,0,0,10,0,NO,NA
+peterson_plain,0.1,10,0,0,10,0,NO,NA
+peterson_volatile,0.5,10,0,10,0,0,NO,NA
+peterson_volatile,0.1,10,0,10,0,0,NO,NA
+peterson_atomic,0.5,10,10,0,0,0,YES,5.082966
+peterson_atomic,0.1,10,10,0,0,0,YES,9.794674
+
+All results saved in: results/task2

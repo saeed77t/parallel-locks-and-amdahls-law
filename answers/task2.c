@@ -136,7 +136,7 @@ void peterson_unlock(int id)
 }
 
 
-==
+
 // 5. Thread function
 
 void *worker(void *arg)

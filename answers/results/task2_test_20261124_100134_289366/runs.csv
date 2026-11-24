@@ -1,0 +1,2 @@
+lock,N,F,run,time_s,ops_min,ops_max,ok
+peterson_atomic,2,0.5,1,0.030131,50000,50000,1

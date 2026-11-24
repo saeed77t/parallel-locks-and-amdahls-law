@@ -1,0 +1,7 @@
+lock,F,runs,passed,wrong_result,timeouts,other_errors,all_correct,median_pass_time_s
+peterson_plain,0.5,10,0,0,10,0,NO,NA
+peterson_plain,0.1,10,0,0,10,0,NO,NA
+peterson_volatile,0.5,10,0,10,0,0,NO,NA
+peterson_volatile,0.1,10,0,10,0,0,NO,NA
+peterson_atomic,0.5,10,10,0,0,0,YES,5.082966
+peterson_atomic,0.1,10,10,0,0,0,YES,9.794674
