@@ -1,0 +1,1704 @@
+# Task 1a — Serial Baseline and Workload Calibration
+
+## 1. Objective
+
+The objective of Task 1a was to implement and calibrate a deterministic serial benchmark that will serve as the reference for evaluating synchronization mechanisms in subsequent tasks. The benchmark consists of two computational components: a private workload that processes each record independently and a shared workload that updates a common statistics structure.
+
+The calibration procedure was designed to obtain two target serial fractions, F = 0.5 and F = 0.1, while maintaining a fixed critical-section size of C = 64. These configurations represent different relative amounts of shared work and are required for later comparisons of lock overhead, scalability, and the theoretical speedup predicted by Amdahl's Law.
+
+The experiment also established correct serial reference outputs, measured execution times, verified that compiler optimization retained the computational workload, and recorded the available hardware information.
+
+## 2. Benchmark Architecture
+
+The benchmark simulates the processing of a sequence of records. Each record is identified by a deterministic integer index, i. Two operations are performed for every record.
+
+The first operation, `private_work(i, W)`, generates a 64-byte record from a deterministic pseudo-random generator and processes its contents using a repeated 64-bit hash computation. The parameter W controls the number of times the hash processes the record. Larger W values increase the private computational workload.
+
+The second operation, `shared_work(&S, h, C)`, uses the hash value h to update a shared statistics structure S. This structure contains a histogram with 64 buckets, a counter of processed records, and the maximum hash value observed. The parameter C determines the number of histogram updates performed per record.
+
+For each record, the serial program first calculates the hash and then updates the statistics structure. Since only one thread is involved in Task 1a, no lock is needed. In later parallel implementations, however, shared updates must be protected by synchronization to avoid data races.
+
+The same provided workload functions were retained throughout the calibration process so that results remain comparable with later experiments.
+
+## 3. Calibration Method
+
+The target serial fraction F represents the fraction of the total measured computational time spent performing shared work during a single iteration, excluding any future lock overhead.
+
+The initial calibration estimated the average execution time of `private_work(i, 1)`, denoted by a, and the average execution time of `shared_work(C)`, denoted by T_C.
+
+For each target value of F, the initial private-work parameter was estimated as:
+
+**W_estimated = round[T_C × (1 − F) / (F × a)]**
+
+Because W represents a repetition count, the estimated value was rounded to a positive integer.
+
+The initial estimate relies on an approximate linear relationship between W and the cost of private work. Since actual execution time is affected by compiler optimization, memory access, and other processor characteristics, this estimate cannot be assumed exact.
+
+The fraction was therefore verified by independently measuring the private-work time t_W and shared-work time t_C at the selected parameter values:
+
+**F_measured = t_C / (t_W + t_C)**
+
+The acceptance condition was an absolute difference of approximately 0.05 or less between the measured fraction and its target.
+
+The initial workload calibration employed 3,000,000 iterations for each timing measurement. This sample size was selected to reduce the relative effect of timing overhead and short-lived disturbances. It was an implementation choice, rather than a fixed value specified by the assignment.
+
+The final selected values were W = 1 for F = 0.5 and W = 10 for F = 0.1. The same selected W values were maintained across the three reported repetitions to ensure that the measured execution times corresponded to identical workloads.
+
+## 4. Timing and Experimental Setup
+
+Execution time was measured using `clock_gettime(CLOCK_MONOTONIC)`, which provides a monotonic clock suitable for measuring elapsed intervals. The elapsed time was calculated from the differences between the seconds and nanoseconds components of two timestamps.
+
+The program was compiled using GCC 11.4.0 with the C11 language standard and optimization level O2. Compiler warning options were enabled, and POSIX-thread support was included for consistency with the subsequent parallel tasks.
+
+The final serial benchmark used 20,000,000 records per configuration. This workload size was selected after preliminary measurements to satisfy the assignment's requirement that the serial execution should take at least two seconds.
+
+Each final configuration was executed three times. Results were saved individually, and the median execution time was reported to reduce sensitivity to occasional timing fluctuations.
+
+The measurement environment was Linux running through Docker on WSL2, with the host reporting an Intel Core i7-7700HQ processor.
+
+## 5. Hardware and Execution Environment
+
+| Hardware property | Reported value |
+|---|---|
+| Processor | Intel Core i7-7700HQ |
+| Nominal frequency | 2.80 GHz |
+| Architecture | x86-64 |
+| Physical cores | 4 |
+| Logical processors | 8 |
+| Hardware threads per core | 2 |
+| Processor sockets | 1 |
+| L1 data cache | 128 KiB total across four instances |
+| L1 instruction cache | 128 KiB total across four instances |
+| L2 cache | 1 MiB total across four instances |
+| Shared L3 cache | 6 MiB |
+| Virtualization | Microsoft WSL2 |
+| GCC version | 11.4.0 |
+
+The CPU topology indicated four physical cores with two logical processors per core. All eight logical processors were visible to the Linux environment, and the reported processor affinity was CPU 0–7. Consequently, H = 8 was selected as the available hardware-thread count for subsequent experiments, subject to the resource constraints imposed by the virtualized environment.
+
+The CPU frequency governor could not be obtained from the relevant Linux sysfs interface. This limitation was recorded in the experiment logs.
+
+## 6. Experimental Results
+
+The calibration was evaluated for the two target serial fractions while keeping C fixed at 64.
+
+### 6.1 Individual measurements
+
+| Run | Target F | W | Measured F | Serial time (s) | Correctness |
+|---|---:|---:|---:|---:|---|
+| 1 | 0.50 | 1 | 0.507239 | 3.584744 | PASS |
+| 2 | 0.50 | 1 | 0.506478 | 3.458347 | PASS |
+| 3 | 0.50 | 1 | 0.489415 | 3.318221 | PASS |
+| 1 | 0.10 | 10 | 0.093317 | 18.459326 | PASS |
+| 2 | 0.10 | 10 | 0.091892 | 18.294570 | PASS |
+| 3 | 0.10 | 10 | 0.092948 | 18.040692 | PASS |
+
+### 6.2 Final calibration table
+
+| Target F | W | C | Median measured F | Median serial time (s) |
+|---|---:|---:|---:|---:|
+| 0.50 | 1 | 64 | **0.506478** | **3.458347** |
+| 0.10 | 10 | 64 | **0.092948** | **18.294570** |
+
+For the first configuration, the measured median fraction was 0.506478, representing an absolute deviation of 0.006478 from the target of 0.5. For the second configuration, the measured median fraction was 0.092948, representing an absolute deviation of 0.007052 from the target of 0.1.
+
+All six individual calibration measurements satisfied the specified approximate tolerance of 0.05.
+
+The longer execution time observed with W = 10 is consistent with the additional private-work repetitions performed for each record. The two serial configurations perform the same number of record updates and the same number of histogram updates, but differ in the amount of private computation.
+
+These measured times constitute the serial reference values for subsequent strong-scaling experiments. They should not be interpreted as parallel speedups, since no parallel benchmark was executed in Task 1a.
+
+## 7. Correctness Verification
+
+For each configuration, the serial program processed exactly 20,000,000 records. Since the shared-work function performs 64 histogram updates per record, the expected histogram sum was:
+
+**Expected histogram sum = 20,000,000 × 64 = 1,280,000,000**
+
+The program verified that the total record counter equaled 20,000,000 and that the sum of the 64 histogram buckets equaled 1,280,000,000.
+
+All six serial runs passed these checks.
+
+The maximum hash score was also deterministic within each configuration. For W = 1, the recorded maximum was 18446743028858223849, while for W = 10 it was 18446743191332063255. These values remained unchanged across the three repetitions of the corresponding configuration.
+
+This consistency supports the deterministic behavior of the workload. Nevertheless, the current PASS condition checks the total and histogram sum; it does not independently verify every histogram bucket. Full bucket-by-bucket comparison with the serial reference is required when evaluating the parallel implementations.
+
+## 8. Compiler Optimization and Assembly Verification
+
+The benchmark was compiled with optimization level O2. Since an optimizing compiler may remove computations whose results have no observable effect, the program preserved computational results through a volatile sink variable.
+
+The optimized Assembly was generated using the GCC `-S` option.
+
+The Assembly contained the 64-bit hash multiplication constant 1099511628211. Inspection of the corresponding loop showed instructions for reading input bytes, applying XOR, multiplying the hash accumulator, and performing conditional jumps.
+
+The relevant instructions included `movzbl`, `xorq`, `imulq`, and `jne`. Their presence demonstrates that the essential hash computation remained in the inspected optimized Assembly.
+
+This verification is important because removing the private workload would invalidate both the calibration and subsequent performance comparisons.
+
+## 9. Experimental Limitations
+
+Several practical limitations should be considered when interpreting the results.
+
+First, the measurements were obtained in a Docker/WSL2 environment rather than directly on a native Linux installation. Operating-system scheduling, processor frequency changes, and virtualization may contribute to timing variability. The measurements nevertheless remained within the required calibration tolerance.
+
+Second, the calibration time is an empirical estimate obtained from isolated private-work and shared-work measurements. It does not include synchronization overhead, which will be introduced in later tasks. Actual lock performance may therefore differ from a simple prediction based on F.
+
+Third, the `perf` utility could not be used in this experiment. The tool reported that a suitable version for the running WSL2 kernel was not found. Consequently, hardware and operating-system performance counters were not collected. This is a tooling limitation in the current environment; the experiment does not establish that the processor itself lacks the corresponding hardware counters.
+
+Finally, the available CPU frequency-governor interface was not accessible. The governor setting could therefore not be recorded.
+
+## 10. Interpretation and Conclusion
+
+Task 1a successfully established two calibrated serial benchmark configurations corresponding to the required target fractions F = 0.5 and F = 0.1.
+
+The selected private-work parameters were W = 1 and W = 10, respectively, with C = 64 in both cases. The median measured fractions of 0.506478 and 0.092948 were sufficiently close to their targets.
+
+All six reported executions completed with correct aggregate record and histogram counts, and both configurations exceeded the required two-second serial runtime. The repeated maximum hash values were consistent with deterministic computation, and the optimized Assembly preserved the essential hash operations.
+
+The resulting baseline measurements, particularly the median serial execution times of 3.458347 and 18.294570 seconds, provide the reference against which the later synchronized parallel implementations can be evaluated.
+
+The primary outcome is therefore a reproducible, calibrated, and functionally checked serial benchmark that establishes the experimental foundation for the remaining tasks of the assignment.
+
+Part B — Understanding every part of the code
+We will now examine the implementation from the beginning.
+
+An important distinction is that benchmark.h contains the workload provided by your professor, whereas task1a_simple.c contains our implementation of the calibration and experiments.
+
+The C explanation below follows the task1a_simple.c version we developed together. Your exact local source snapshot is saved in results/task1a_source.c; the formatting and comments in that file may differ from this annotated version.
+1. Understanding benchmark.h
+This header defines the benchmark's data structure and three essential functions. You must understand it because those functions determine what your program actually computes.
+
+#ifndef BENCHMARK_H
+// Check whether BENCHMARK_H has already been defined.
+
+#define BENCHMARK_H
+// Define it to prevent this header from being included twice.
+
+#include <stdint.h>
+// Provides fixed-width integer types such as uint64_t and uint8_t.
+
+#define NBUCKETS 64
+// The histogram contains exactly 64 buckets.
+
+typedef struct {
+    uint64_t hist[NBUCKETS];
+    // Array containing the 64 histogram counters.
+
+    uint64_t total;
+    // Number of records processed.
+
+    uint64_t max_score;
+    // Maximum hash value observed.
+
+} shared_t;
+// shared_t becomes the name of this structure type.
+
+
+static inline uint64_t splitmix64(uint64_t *s) {
+
+    // Update the state through pointer s.
+    // Store the updated value in z.
+    uint64_t z = (*s += 0x9E3779B97F4A7C15ULL);
+
+    // Mix the bits with XOR, right shifts, and multiplication.
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+
+    // Apply another mixing step.
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+
+    // Return the final mixed 64-bit value.
+    return z ^ (z >> 31);
+}
+
+
+static uint64_t private_work(uint64_t i, int W) {
+
+    // Eight 64-bit integers form one 64-byte record.
+    // The record's random generator starts with seed i.
+    uint64_t rec[8], seed = i;
+
+    // Generate the eight integers.
+    for (int j = 0; j < 8; j++) {
+        rec[j] = splitmix64(&seed);
+    }
+
+    // Treat the record as a sequence of individual bytes.
+    const uint8_t *p = (const uint8_t *)rec;
+
+    // Initial value of the 64-bit hash accumulator.
+    uint64_t h = 1469598103934665603ULL;
+
+    // Repeat the hash pass W times.
+    for (int r = 0; r < W; r++) {
+
+        // Each pass processes the record's 64 bytes.
+        for (int j = 0; j < 64; j++) {
+
+            // XOR the current byte into the hash.
+            h ^= p[j];
+
+            // Multiply by the hash constant.
+            h *= 1099511628211ULL;
+        }
+    }
+
+    // Return the final hash value.
+    return h;
+}
+
+
+static void shared_work(shared_t *S, uint64_t h, int C) {
+
+    // Start from the computed hash.
+    uint64_t x = h;
+
+    // Perform C histogram updates.
+    for (int k = 0; k < C; k++) {
+
+        // Generate a new pseudo-random value.
+        x = x * 6364136223846793005ULL
+              + 1442695040888963407ULL;
+
+        // Use the top six bits to select a bucket.
+        // Increment that bucket's counter.
+        S->hist[x >> 58]++;
+    }
+
+    // One more record has been processed.
+    S->total++;
+
+    // Update the maximum if this hash is larger.
+    if (h > S->max_score) {
+        S->max_score = h;
+    }
+}
+
+#endif
+// End of the header include guard.
+
+
+
+Important C syntax in this header
+Syntax	Meaning
+uint64_t	Unsigned integer containing exactly 64 bits
+uint8_t	Unsigned integer containing exactly 8 bits
+ULL	Unsigned long long integer literal
+typedef struct	Creates a named structure type
+uint64_t *s	Pointer to a 64-bit unsigned integer
+&seed	Address of the variable seed
+*s	Access the value pointed to by s
+S->total	Access the total member through pointer S
+z >> 30	Shift the bits of z right by 30 positions
+h ^= p[j]	Equivalent to h = h ^ p[j]
+h *= constant	Equivalent to h = h * constant
+++	Increase by one
+static	Gives a function internal linkage in this context
+inline	Suggests that the compiler may expand a function at its call site
+
+Why is the record 64 bytes?
+We have:
+uint64_t rec[8];
+
+
+Each uint64_t contains 8 bytes.
+
+Therefore:
+\[
+8\times8=64\text{ bytes}
+\]
+
+The function first generates eight 64-bit values, then treats the resulting memory as 64 individual bytes for hashing.
+Why is private_work() called private?
+Look carefully at its local variables:
+uint64_t rec[8], seed = i;
+uint64_t h;
+
+
+These variables belong to the individual function invocation. The function does not update the shared statistics table.
+
+When multiple threads execute the function later, they can independently calculate hashes without competing to modify S.
+Why is shared_work() called shared?
+Because it modifies:
+S->hist[...]
+S->total
+S->max_score
+
+
+In Task 1a, one thread executes these statements, so there is no simultaneous access from another thread.
+
+In Task 1b, concurrent execution without synchronization can produce data races.
+
+In subsequent lock experiments, these updates belong inside the critical section.
+
+2. Understanding the beginning of task1a_simple.c
+Let's examine the source from top to bottom. Every important statement is accompanied by its purpose.
+
+#define _POSIX_C_SOURCE 200809L
+// Request POSIX interfaces, including clock_gettime.
+// This definition must precede the system headers.
+
+#include <stdio.h>
+// Provides printf().
+
+#include <stdint.h>
+// Provides uint64_t.
+
+#include <inttypes.h>
+// Provides PRIu64, used when printing uint64_t.
+
+#include <time.h>
+// Provides struct timespec, clock_gettime,
+// and CLOCK_MONOTONIC.
+
+#include "benchmark.h"
+// Imports the benchmark functions supplied by the professor.
+
+#define C 64
+// Every record performs 64 histogram updates.
+
+#define CAL_ITERS 3000000ULL
+// Each calibration timing loop executes 3 million iterations.
+
+#define TOTAL_ITERS 20000000ULL
+// The actual serial benchmark processes 20 million records.
+
+#define HASH_SAMPLES 2048
+// Number of precomputed hashes used for shared-work timing.
+
+int main(void) {
+    // The starting point of the executable program.
+
+    struct timespec start, end;
+    // Two structures for recording start and end times.
+
+    double seconds;
+    // Stores elapsed time as a floating-point number.
+
+    volatile uint64_t sink = 0;
+    // Keeps a result observable to the compiler.
+
+    uint64_t checksum = 0;
+    // Combines intermediate computational results.
+
+
+
+Why do we need two iteration counts?
+This is one of the most important design decisions.
+
+CAL_ITERS and TOTAL_ITERS perform different jobs.
+Parameter	Value	Purpose
+CAL_ITERS	3,000,000	Measure average cost of Private and Shared operations
+TOTAL_ITERS	20,000,000	Run the actual serial benchmark
+
+The first is used to calculate F.
+
+The second is used to obtain a reliable serial execution time for later speedup comparisons.
+
+Increasing TOTAL_ITERS does not automatically improve the short calibration measurements, because those measurements use CAL_ITERS.
+Why use CLOCK_MONOTONIC?
+We need elapsed execution time, not the current date or clock time.
+
+CLOCK_MONOTONIC provides a clock suitable for measuring elapsed intervals and is not affected by ordinary manual adjustments to the system's wall clock.
+
+That does not make the measurements immune to scheduling interruptions, virtualization overhead, or changes in CPU frequency.
+Why declare sink as volatile?
+Consider this code:
+for (uint64_t i = 0; i < CAL_ITERS; i++) {
+    private_work(i, 1);
+}
+
+
+If the return value is never used, an optimizing compiler may determine that some or all of the computation can be removed.
+
+Our code instead does:
+checksum ^= private_work(i, 1);
+sink ^= checksum;
+
+
+Now the computed values contribute to an observable volatile object.
+
+This helps ensure that the computation is retained. We also verify the generated Assembly rather than relying on volatile alone.
+
+volatile is not a replacement for a lock or an atomic operation.
+
+3. STEP 1 — Measuring Private Work
+
+// Record the time before private-work measurement.
+clock_gettime(CLOCK_MONOTONIC, &start);
+
+// Execute private_work three million times.
+for (uint64_t i = 0; i < CAL_ITERS; i++) {
+
+    // Calculate the hash of record i using W = 1.
+    // XOR the result into checksum.
+    checksum ^= private_work(i, 1);
+}
+
+// Record the time after the loop.
+clock_gettime(CLOCK_MONOTONIC, &end);
+
+// Calculate the elapsed time in seconds.
+seconds = (double)(end.tv_sec - start.tv_sec)
+        + (double)(end.tv_nsec - start.tv_nsec) / 1e9;
+
+// Divide by the number of executions to estimate
+// the average time for one private_work(i, 1).
+double a = seconds / (double)CAL_ITERS;
+
+// Make the checksum observable to the compiler.
+sink ^= checksum;
+
+
+
+Understanding the for syntax
+for (uint64_t i = 0; i < CAL_ITERS; i++)
+
+
+This consists of three expressions:
+Expression	Meaning
+uint64_t i = 0	Create the counter and initialize it to zero
+i < CAL_ITERS	Continue while the counter is below the iteration limit
+i++	Increase the counter after each iteration
+
+This loop executes for values from 0 to 2,999,999, resulting in exactly three million iterations.
+Understanding clock_gettime
+clock_gettime(CLOCK_MONOTONIC, &start);
+
+
+The function receives two arguments.
+
+CLOCK_MONOTONIC tells it which clock to read.
+
+&start gives the address where the timestamp will be stored.
+
+The timespec structure has two important members:
+start.tv_sec
+start.tv_nsec
+
+
+tv_sec contains whole seconds.
+
+tv_nsec contains nanoseconds.
+
+Since one second equals one billion nanoseconds, we divide the nanosecond difference by 1e9.
+Why do we divide by three million?
+Suppose the entire loop takes 0.27 seconds.
+
+Then:
+\[
+a=\frac{0.27}{3{,}000{,}000}
+\]
+
+This gives the average time per iteration, including the loop's small control overhead.
+
+The resulting value is an empirical estimate, not a theoretically exact cost of a single function call.
+
+4. STEP 2 — Measuring Shared Work
+
+// Create space for 2048 precomputed hashes.
+uint64_t hashes[HASH_SAMPLES];
+
+// Calculate hashes before starting the timing.
+for (int j = 0; j < HASH_SAMPLES; j++) {
+
+    hashes[j] = private_work((uint64_t)j, 1);
+}
+
+// Create and zero-initialize the statistics structure.
+shared_t sample = {0};
+
+// Record the start time.
+clock_gettime(CLOCK_MONOTONIC, &start);
+
+// Measure three million shared_work executions.
+for (uint64_t i = 0; i < CAL_ITERS; i++) {
+
+    shared_work(
+        &sample,
+        hashes[i % HASH_SAMPLES],
+        C
+    );
+}
+
+// Record the end time.
+clock_gettime(CLOCK_MONOTONIC, &end);
+
+// Calculate total elapsed seconds.
+seconds = (double)(end.tv_sec - start.tv_sec)
+        + (double)(end.tv_nsec - start.tv_nsec) / 1e9;
+
+// Calculate average shared-work time.
+double tc = seconds / (double)CAL_ITERS;
+
+// Combine important fields into a checksum.
+checksum = sample.total ^ sample.max_score;
+
+// Include every histogram bucket in the checksum.
+for (int j = 0; j < NBUCKETS; j++) {
+    checksum ^= sample.hist[j];
+}
+
+// Preserve the checksum.
+sink ^= checksum;
+
+
+
+Why calculate hashes before timing?
+Imagine measuring this:
+for (...) {
+    uint64_t h = private_work(i, 1);
+    shared_work(&sample, h, C);
+}
+
+
+That would measure the combined execution time of Private and Shared.
+
+But the professor specifically requires us to measure shared_work separately.
+
+Therefore, we precompute the inputs and start the timer afterward.
+Why are we using %?
+The expression:
+i % HASH_SAMPLES
+
+
+calculates the remainder when i is divided by 2048.
+
+For example:
+0 % 2048 = 0
+1 % 2048 = 1
+2047 % 2048 = 2047
+2048 % 2048 = 0
+2049 % 2048 = 1
+
+
+This lets the loop repeatedly reuse the 2048 stored hash values without accessing an invalid array index.
+Why do we use shared_t sample = {0}?
+Because the structure contains counters that must begin at zero.
+
+Without initialization, its values could be indeterminate.
+
+The statement:
+shared_t sample = {0};
+
+
+zero-initializes the whole structure, including all 64 histogram counters.
+
+5. STEP 3 — Calculating and verifying W
+
+// These are the two targets specified by the professor.
+const double targets[2] = {0.50, 0.10};
+
+// Fixed W candidates selected after preliminary calibration.
+const int W_values[2] = {1, 10};
+
+// Perform the following steps once for each target.
+for (int k = 0; k < 2; k++) {
+
+    // Select the current target.
+    double target = targets[k];
+
+    // Select its associated W.
+    int W = W_values[k];
+
+    // Calculate the estimated W using the professor's formula.
+    int estimated_W = (int)(
+        tc * (1.0 - target) / (target * a) + 0.5
+    );
+
+    // Ensure that the estimated number of repetitions is positive.
+    if (estimated_W < 1) {
+        estimated_W = 1;
+    }
+
+    // Display the target and both W values.
+    printf("\n============================\n");
+    printf("Target F = %.2f\n", target);
+    printf("Estimated W = %d\n", estimated_W);
+    printf("Selected W = %d\n", W);
+
+
+
+What does const mean?
+const double targets[2] = {0.50, 0.10};
+
+
+const means these array elements cannot be modified through this declaration after initialization.
+
+The array contains two elements:
+- targets[0] = 0.50
+- targets[1] = 0.10
+C arrays use zero-based indexing.
+
+The two arrays are paired by index, so W_values[0] corresponds to targets[0].
+Why calculate estimated_W when we already selected W?
+This is an important methodological detail.
+
+estimated_W is the result of the professor's initial formula.
+
+W is the candidate selected for the actual experiment.
+
+Our code prints estimated_W, but does not automatically assign it to W.
+
+That is intentional: we previously performed calibration experiments, selected W=1 and W=10, and then kept them fixed for the three official repetitions.
+
+If the verification failed, we would adjust the selected W and repeat the measurements.
+Why is + 0.5 used?
+Because converting a positive floating-point value to int truncates its fractional portion.
+
+Adding 0.5 before conversion implements ordinary nearest-integer rounding for positive values, with exact halves rounded upward.
+
+For example:
+(int)(8.7 + 0.5)   // 9
+
+
+This is how we implement the professor's instruction to round the calculated W.
+
+6. Measuring the actual Private and Shared times
+This part repeats the earlier timing procedures, but now uses the selected W.
+
+// Reset the checksum before another timing experiment.
+checksum = 0;
+
+// Start measuring Private at the selected W.
+clock_gettime(CLOCK_MONOTONIC, &start);
+
+for (uint64_t i = 0; i < CAL_ITERS; i++) {
+    checksum ^= private_work(i, W);
+}
+
+// Stop measuring Private.
+clock_gettime(CLOCK_MONOTONIC, &end);
+
+// Convert the elapsed interval to seconds.
+seconds = (double)(end.tv_sec - start.tv_sec)
+        + (double)(end.tv_nsec - start.tv_nsec) / 1e9;
+
+// Average Private execution time at the selected W.
+double tw = seconds / (double)CAL_ITERS;
+
+// Preserve the hash results.
+sink ^= checksum;
+
+
+// Recreate the sample hashes using this W.
+for (int j = 0; j < HASH_SAMPLES; j++) {
+    hashes[j] = private_work((uint64_t)j, W);
+}
+
+// Start with an empty statistics structure.
+shared_t measured_shared = {0};
+
+// Start Shared measurement.
+clock_gettime(CLOCK_MONOTONIC, &start);
+
+for (uint64_t i = 0; i < CAL_ITERS; i++) {
+
+    shared_work(
+        &measured_shared,
+        hashes[i % HASH_SAMPLES],
+        C
+    );
+}
+
+// Stop Shared measurement.
+clock_gettime(CLOCK_MONOTONIC, &end);
+
+// Calculate elapsed seconds.
+seconds = (double)(end.tv_sec - start.tv_sec)
+        + (double)(end.tv_nsec - start.tv_nsec) / 1e9;
+
+// Calculate average Shared execution time.
+double tC = seconds / (double)CAL_ITERS;
+
+// Preserve the Shared computation results.
+checksum = measured_shared.total
+         ^ measured_shared.max_score;
+
+for (int j = 0; j < NBUCKETS; j++) {
+    checksum ^= measured_shared.hist[j];
+}
+
+sink ^= checksum;
+
+// Calculate the measured serial fraction.
+double F_measured = tC / (tw + tC);
+
+// Print calibration information.
+printf("Private time = %.3f ns\n", tw * 1e9);
+printf("Shared time = %.3f ns\n", tC * 1e9);
+printf("Measured F = %.4f\n", F_measured);
+
+// Check the professor's tolerance.
+if (F_measured < target - 0.05 ||
+    F_measured > target + 0.05) {
+
+    printf("CALIBRATION WARNING: Adjust W!\n");
+}
+
+
+
+Why does the formula use tw + tC?
+Each record performs two operations:
+\[
+T_{\text{iteration}}\approx t_W+t_C
+\]
+
+The fraction spent performing Shared Work is therefore:
+\[
+F_{\text{measured}}=\frac{t_C}{t_W+t_C}
+\]
+
+For example, in your first final run with F=0.5:
+Private time = 85.611 ns
+Shared time  = 88.126 ns
+
+
+Therefore:
+\[
+F_{\text{measured}}
+=\frac{88.126}{85.611+88.126}
+\approx0.5072
+\]
+
+That matches your program's reported F of approximately 0.5072.
+What does || mean?
+The condition:
+F_measured < target - 0.05 ||
+F_measured > target + 0.05
+
+
+uses logical OR.
+
+The warning is displayed if either condition is true.
+
+For F=0.5, that means the measurement is rejected if it falls below 0.45 or exceeds 0.55.
+
+7. STEP 4 — Running the serial reference benchmark
+This is the most important part of Task 1a because its timing results will serve as the denominator for future parallel speedup calculations.
+
+// Start with an empty statistics structure.
+shared_t S = {0};
+
+// Start timing the complete serial computation.
+clock_gettime(CLOCK_MONOTONIC, &start);
+
+// Process exactly TOTAL_ITERS records.
+for (uint64_t i = 0; i < TOTAL_ITERS; i++) {
+
+    // Calculate the record's hash.
+    uint64_t h = private_work(i, W);
+
+    // Update the shared statistics structure.
+    shared_work(&S, h, C);
+}
+
+// Stop timing the serial computation.
+clock_gettime(CLOCK_MONOTONIC, &end);
+
+// Convert elapsed time to seconds.
+double serial_seconds =
+    (double)(end.tv_sec - start.tv_sec)
+    + (double)(end.tv_nsec - start.tv_nsec) / 1e9;
+
+// Start counting all histogram entries.
+uint64_t hist_sum = 0;
+
+// Add the contents of all 64 histogram buckets.
+for (int j = 0; j < NBUCKETS; j++) {
+    hist_sum += S.hist[j];
+}
+
+// Check the expected record and histogram totals.
+int ok = (
+    S.total == TOTAL_ITERS &&
+    hist_sum == TOTAL_ITERS * C
+);
+
+// Print the serial runtime.
+printf("\nSerial time = %.6f seconds\n", serial_seconds);
+
+// Print the processed record count.
+printf("Total = %" PRIu64 "\n", S.total);
+
+// Print the histogram sum.
+printf("Histogram sum = %" PRIu64 "\n", hist_sum);
+
+// Print the maximum hash value.
+printf("Max score = %" PRIu64 "\n", S.max_score);
+
+// Print PASS if both correctness conditions hold.
+printf("Correctness = %s\n", ok ? "PASS" : "FAIL");
+
+// Check the minimum serial runtime.
+if (serial_seconds < 2.0) {
+    printf("TIME WARNING: Increase TOTAL_ITERS!\n");
+}
+
+// Print one machine-readable CSV record.
+printf(
+    "CSV,%.2f,%d,%d,%.6f,%.6f,%d\n",
+    target,
+    W,
+    C,
+    F_measured,
+    serial_seconds,
+    ok
+);
+
+
+
+Why do we call both functions inside one loop?
+Because this is the original benchmark workload.
+
+For every record, we must perform Private Work followed by Shared Work.
+
+We cannot measure only the Private part and call that the serial reference. Doing so would produce an incorrect baseline.
+Why is ok an integer?
+In C, expressions such as:
+S.total == TOTAL_ITERS
+
+
+evaluate to 1 when true and 0 when false.
+
+The expression:
+condition1 && condition2
+
+
+evaluates to 1 only if both conditions are true.
+
+Therefore:
+int ok = (...);
+
+
+stores either 1 or 0.
+What does PRIu64 mean?
+PRIu64 is a portable formatting macro for displaying a uint64_t value with printf.
+
+For example:
+printf("Total = %" PRIu64 "\n", S.total);
+
+
+The C preprocessor combines the format-string pieces.
+
+This avoids assuming that uint64_t is always implemented using a particular underlying unsigned integer type.
+What does ? : mean?
+This is the conditional, or ternary, operator:
+ok ? "PASS" : "FAIL"
+
+
+It means:
+- Use "PASS" when ok is nonzero.
+- Otherwise, use "FAIL".
+Why print a CSV line?
+This statement:
+printf("CSV,%.2f,%d,%d,%.6f,%.6f,%d\n",
+       target, W, C, F_measured, serial_seconds, ok);
+
+
+produces output such as:
+CSV,0.50,1,64,0.507239,3.584744,1
+
+
+Each value has a defined meaning.
+Field	Value	Meaning
+Prefix	CSV	Helps the analysis script identify the row
+Target F	0.50	Requested serial fraction
+W	1	Private workload repetition count
+C	64	Shared histogram update count
+Measured F	0.507239	Actual estimated serial fraction
+Serial time	3.584744	Elapsed serial execution time
+ok	1	Aggregate correctness check passed
+
+The prefix is not itself a CSV column in the final analysis file. It is used to distinguish data lines from human-readable output before extraction.
+
+8. The final lines of main()
+At the end of the program:
+
+    } 
+    // Ends the loop over the two target F values.
+
+    printf("\nSink = %" PRIu64 "\n", sink);
+    // Prints the observable checksum accumulated earlier.
+
+    return 0;
+    // Indicate successful program termination.
+}
+// Ends the main function.
+
+
+
+The exact numerical value of sink is not a required performance metric. Its purpose is to retain a dependency on intermediate computations so that they are not trivially discarded by the optimizer.
+
+
+
+#######################################
+# Task 1b — Parallel Execution Without Locks and Race Condition Analysis
+
+## 1. Objective
+
+The objective of Task 1b was to investigate the effects of concurrent access to shared memory when no synchronization mechanism is employed. Unlike Task 1a, which established a correct serial reference using a single thread, Task 1b executes the same computational benchmark using multiple POSIX threads without protecting the shared statistics structure.
+
+The primary purpose of this experiment was to demonstrate race conditions, particularly lost updates resulting from concurrent read-modify-write operations. The experiment also investigated how the number of threads, the amount of private computation, and the size of the shared workload affect the magnitude of these errors.
+
+The results obtained in this task provide experimental motivation for implementing synchronization mechanisms in subsequent tasks.
+
+## 2. Experimental Configuration
+
+The benchmark parameters calibrated in Task 1a were retained for the main experiments.
+
+| Parameter | Value |
+|---|---|
+| Processor | Intel Core i7-7700HQ |
+| Physical cores | 4 |
+| Logical processors (H) | 8 |
+| Thread counts (N) | 2, 4, 8 |
+| Total records | 20,000,000 |
+| Main shared workload (C) | 64 |
+| Additional shared workload (C) | 16 |
+| Private workload (W) | 1 and 10 |
+| Target serial fractions | 0.5 and 0.1 |
+| Repetitions per configuration | 3 |
+| Compiler optimization | O2 |
+| Thread library | POSIX Threads |
+| Execution environment | Docker/WSL2 |
+
+Based on the calibration performed in Task 1a, W = 1 corresponds to a measured serial fraction of approximately 0.506478, whereas W = 10 corresponds to approximately 0.092948, when C = 64.
+
+An additional experiment was performed with C = 16 and W = 1 to investigate the effect of reducing the shared workload while maintaining the same private workload.
+
+The original calibrated fractions were not assigned to the C = 16 experiments because changing C also changes the relationship between private and shared computation.
+
+A total of nine experimental configurations were evaluated, each repeated three times, resulting in 27 independent benchmark executions.
+
+## 3. Implementation Methodology
+
+### 3.1 Shared Data Structure
+
+The original benchmark structure provided in Task 1a contains a histogram of 64 unsigned 64-bit counters, a total record counter, and a maximum hash score.
+
+For Task 1b, a separate structure was introduced:
+
+    typedef struct {
+        volatile uint64_t hist[NBUCKETS];
+        volatile uint64_t total;
+        volatile uint64_t max_score;
+    } volatile_shared_t;
+
+The structure retains the same fields and computational semantics as the original benchmark. However, all shared fields are declared volatile, as explicitly required for this experiment.
+
+The original benchmark.h file was preserved without modification to maintain consistency with the serial reference and subsequent synchronization experiments.
+
+### 3.2 Purpose of the volatile Qualifier
+
+In the no-lock experiment, the shared fields were declared volatile to require observable accesses and prevent certain compiler optimizations that could retain shared values in registers or eliminate repeated memory accesses. However, volatile does not make read-modify-write operations atomic and does not provide synchronization between threads. Consequently, simultaneous updates can still produce data races and lost updates.
+
+### 3.3 Shared Work Without Synchronization
+
+A separate function named shared_work_no_lock was implemented using the same computational operations as the original shared_work function.
+
+The relevant operations were:
+
+    S->hist[x >> 58]++;
+    S->total++;
+
+    if (h > S->max_score) {
+        S->max_score = h;
+    }
+
+The histogram update uses the upper six bits of the generated 64-bit value to select one of the 64 histogram buckets.
+
+The total counter is incremented once for each processed record, while the histogram is incremented C times.
+
+The maximum score is updated whenever the current hash value exceeds the previously stored maximum.
+
+These operations were intentionally performed without mutexes, spinlocks, or atomic read-modify-write instructions.
+
+Consequently, multiple threads could simultaneously read and modify the same shared memory locations.
+
+### 3.4 Race Condition Mechanism
+
+Although an increment operation such as S->total++ appears to be a single C statement, it does not necessarily represent an indivisible operation.
+
+Conceptually, it consists of three stages:
+
+1. Reading the current value from memory.
+2. Incrementing the value.
+3. Writing the updated value back to memory.
+
+For example, assume that the shared counter initially contains the value 100.
+
+Thread 0 reads the value 100, and before it writes the updated value, Thread 1 also reads 100. Both threads independently calculate 101 and subsequently write 101 into the shared counter.
+
+The correct result should be 102. However, the resulting value is only 101, meaning that one increment has been lost.
+
+This phenomenon is known as a lost update.
+
+The same mechanism can affect individual histogram buckets whenever multiple threads concurrently update the same bucket.
+
+According to the C memory model, conflicting non-atomic accesses from different threads, where at least one access is a write and no appropriate synchronization exists, constitute a data race and result in undefined behavior.
+
+Therefore, the numerical results reported in this experiment describe the observed behavior of the particular implementation, compiler, processor, and execution environment. They should not be interpreted as guaranteed behavior of every unsynchronized C program.
+
+### 3.5 Thread Arguments
+
+A worker argument structure was introduced to provide each thread with its required configuration:
+
+    typedef struct {
+        int tid;
+        int N;
+        int W;
+        int C;
+        volatile_shared_t *S;
+        pthread_barrier_t *ready;
+        atomic_int *go;
+        uint64_t attempts;
+    } worker_arg_t;
+
+The tid field identifies the individual thread.
+
+The N field specifies the total number of worker threads.
+
+The W and C fields determine the private and shared workloads, respectively.
+
+The pointer S refers to the same shared statistics structure for every thread.
+
+The ready field points to the synchronization barrier used during thread initialization.
+
+The go field points to an atomic start flag used exclusively to coordinate the beginning of the timed execution.
+
+The attempts field records the number of records processed by each individual thread.
+
+Unlike the shared histogram and total counter, each thread maintains its own operation counter. This allows the number of attempted operations to be recorded independently of errors occurring in the shared structure.
+
+### 3.6 Workload Distribution
+
+The total computational workload was kept constant at 20,000,000 records for all thread configurations.
+
+The records were distributed using cyclic partitioning:
+
+    for (uint64_t i = (uint64_t)a->tid;
+         i < TOTAL_ITERS;
+         i += (uint64_t)a->N) {
+
+        uint64_t h = private_work(i, a->W);
+
+        shared_work_no_lock(a->S, h, a->C);
+
+        count++;
+    }
+
+Under this distribution, thread t processes records:
+
+    i = t, t + N, t + 2N, ...
+
+For example, when N = 4:
+
+Thread 0 processes records 0, 4, 8, 12, ...
+
+Thread 1 processes records 1, 5, 9, 13, ...
+
+Thread 2 processes records 2, 6, 10, 14, ...
+
+Thread 3 processes records 3, 7, 11, 15, ...
+
+This distribution ensures that every record index is assigned to exactly one worker thread.
+
+The number of attempted operations per thread was therefore:
+
+| Number of threads | Operations per thread |
+|---|---:|
+| 2 | 10,000,000 |
+| 4 | 5,000,000 |
+| 8 | 2,500,000 |
+
+Increasing the number of threads does not increase the total workload. Instead, the same workload is divided among a larger number of threads.
+
+This methodology corresponds to strong scaling.
+
+### 3.7 Serial Reference
+
+Before each parallel experiment, a correct serial reference was generated using the original benchmark functions:
+
+    shared_t expected = {0};
+
+    for (uint64_t i = 0; i < TOTAL_ITERS; i++) {
+        uint64_t h = private_work(i, W);
+        shared_work(&expected, h, C);
+    }
+
+The serial reference contains the expected values of:
+
+- Total number of processed records.
+- Every individual histogram bucket.
+- Sum of all histogram buckets.
+- Maximum hash score.
+
+Since the serial reference is calculated using one thread, concurrent modifications cannot occur during its computation.
+
+A separate volatile structure named actual was initialized to zero and used for the parallel experiment.
+
+The serial reference computation was performed outside the timed parallel region. Therefore, its computational cost was not included in the reported parallel execution times.
+
+### 3.8 Thread Creation and Synchronization
+
+Worker threads were created using pthread_create:
+
+    pthread_create(
+        &threads[t],
+        NULL,
+        worker,
+        &args[t]
+    );
+
+Each thread received its own argument structure but shared access to the same statistics structure.
+
+A pthread barrier was initialized for N worker threads and the main thread:
+
+    pthread_barrier_init(&ready, NULL, N + 1);
+
+The barrier ensures that the worker threads reach a common synchronization point before beginning the experimental workload.
+
+An additional atomic start flag was used to prevent the worker threads from starting their computations before the main thread recorded the starting timestamp.
+
+The main thread recorded the starting time and released the workers:
+
+    clock_gettime(CLOCK_MONOTONIC, &start);
+
+    atomic_store_explicit(
+        &go,
+        1,
+        memory_order_release
+    );
+
+Each worker waited for the start flag using an atomic load with memory_order_acquire.
+
+It is important to distinguish startup synchronization from synchronization of the shared workload.
+
+The barrier and atomic start flag were used only to coordinate the beginning of the measurement. They did not protect the shared histogram, total counter, or maximum score.
+
+Therefore, the actual computational workload remained intentionally unsynchronized.
+
+### 3.9 Execution Time Measurement
+
+Execution time was measured using CLOCK_MONOTONIC.
+
+After releasing the worker threads, the main thread waited for their completion using pthread_join.
+
+The ending timestamp was recorded after all worker threads had completed.
+
+Elapsed execution time was calculated as:
+
+    T_parallel = (end.tv_sec - start.tv_sec)
+               + (end.tv_nsec - start.tv_nsec) / 1e9
+
+This approach excludes serial reference generation, memory allocation, and initial thread creation from the measured parallel execution time.
+
+The measured interval includes worker execution and the final thread-completion synchronization overhead.
+
+A 60-second timeout mechanism was also implemented to prevent excessively long parallel executions. None of the 27 reported experiments reached this timeout.
+
+### 3.10 Correctness Verification
+
+After all worker threads completed, the parallel results were compared against the serial reference.
+
+The program checked the following conditions:
+
+    expected.total == actual.total
+
+    expected_hist_sum == actual_hist_sum
+
+    expected.max_score == actual.max_score
+
+    mismatched_buckets == 0
+
+The overall correctness condition required every comparison to succeed.
+
+The number of mismatched histogram buckets was calculated by comparing each of the 64 buckets individually.
+
+The final correctness variable was assigned a value of 1 only when every condition was satisfied. Otherwise, it was assigned a value of 0.
+
+In Task 1b, an incorrect result is an experimental observation rather than a failure of the experimental procedure. The purpose of this task is to demonstrate the consequences of removing synchronization.
+
+## 4. Expected Results and Error Metrics
+
+### 4.1 Expected Total
+
+Since each record should increment the shared total counter exactly once:
+
+    Expected Total = TOTAL_ITERS
+
+Therefore:
+
+    Expected Total = 20,000,000
+
+This expected value remains constant for every combination of N, W, and C.
+
+### 4.2 Expected Histogram Sum
+
+Each processed record should increment the histogram C times.
+
+Consequently:
+
+    Expected Histogram Sum = TOTAL_ITERS × C
+
+For C = 64:
+
+    Expected Histogram Sum = 20,000,000 × 64
+                           = 1,280,000,000
+
+For C = 16:
+
+    Expected Histogram Sum = 20,000,000 × 16
+                           = 320,000,000
+
+### 4.3 Total Counter Error
+
+The deficit in the shared total counter was calculated as:
+
+    Lost Total Updates = Expected Total - Actual Total
+
+The corresponding error percentage was calculated as:
+
+    Total Error (%) =
+        |Expected Total - Actual Total|
+        / Expected Total × 100
+
+### 4.4 Histogram Error
+
+The deficit in the accumulated histogram updates was calculated as:
+
+    Lost Histogram Updates =
+        Expected Histogram Sum - Actual Histogram Sum
+
+The corresponding error percentage was calculated as:
+
+    Histogram Error (%) =
+        |Expected Histogram Sum - Actual Histogram Sum|
+        / Expected Histogram Sum × 100
+
+All observed actual totals and histogram sums were below their expected values. Therefore, the observed deficits were consistent with lost updates.
+
+Percentage-based error metrics were used when comparing C = 64 against C = 16 because the two configurations have different expected histogram sums.
+
+## 5. Experimental Results
+
+All 27 benchmark executions completed successfully at the process level.
+
+However, every execution produced incorrect shared statistics due to the intentionally unsynchronized implementation.
+
+The following tables report the median values obtained from three independent repetitions of each configuration.
+
+### 5.1 Results for W = 1, C = 64, Target F = 0.5
+
+| N | Expected Total | Median Actual Total | Expected Histogram | Median Actual Histogram |
+|---:|---:|---:|---:|---:|
+| 2 | 20,000,000 | 15,959,066 | 1,280,000,000 | 1,108,165,552 |
+| 4 | 20,000,000 | 7,212,232 | 1,280,000,000 | 648,392,693 |
+| 8 | 20,000,000 | 6,584,571 | 1,280,000,000 | 557,932,674 |
+
+| N | Median Lost Total Updates | Total Error | Histogram Error | Median Time (s) |
+|---:|---:|---:|---:|---:|
+| 2 | 4,040,934 | 20.20% | 13.42% | 5.820002 |
+| 4 | 12,787,768 | 63.94% | 49.34% | 8.345587 |
+| 8 | 13,415,429 | 67.08% | 56.41% | 7.357886 |
+
+All nine executions failed the correctness verification.
+
+### 5.2 Results for W = 10, C = 64, Target F = 0.1
+
+| N | Expected Total | Median Actual Total | Expected Histogram | Median Actual Histogram |
+|---:|---:|---:|---:|---:|
+| 2 | 20,000,000 | 19,900,199 | 1,280,000,000 | 1,276,352,219 |
+| 4 | 20,000,000 | 13,401,126 | 1,280,000,000 | 1,023,184,837 |
+| 8 | 20,000,000 | 9,549,345 | 1,280,000,000 | 825,900,622 |
+
+| N | Median Lost Total Updates | Total Error | Histogram Error | Median Time (s) |
+|---:|---:|---:|---:|---:|
+| 2 | 99,801 | 0.50% | 0.28% | 9.755357 |
+| 4 | 6,598,874 | 32.99% | 20.06% | 8.360151 |
+| 8 | 10,450,655 | 52.25% | 35.48% | 8.109891 |
+
+All nine executions failed the correctness verification.
+
+### 5.3 Additional Experiment: W = 1, C = 16
+
+| N | Expected Total | Median Actual Total | Expected Histogram | Median Actual Histogram |
+|---:|---:|---:|---:|---:|
+| 2 | 20,000,000 | 13,441,482 | 320,000,000 | 274,040,801 |
+| 4 | 20,000,000 | 5,985,578 | 320,000,000 | 205,774,872 |
+| 8 | 20,000,000 | 4,165,651 | 320,000,000 | 189,170,475 |
+
+| N | Median Lost Total Updates | Total Error | Histogram Error | Median Time (s) |
+|---:|---:|---:|---:|---:|
+| 2 | 6,558,518 | 32.79% | 14.36% | 2.398620 |
+| 4 | 14,014,422 | 70.07% | 35.70% | 2.339797 |
+| 8 | 15,834,349 | 79.17% | 40.88% | 2.011435 |
+
+All nine executions failed the correctness verification.
+
+### 5.4 Overall Correctness Results
+
+| Metric | Result |
+|---|---:|
+| Total configurations | 9 |
+| Repetitions per configuration | 3 |
+| Total completed executions | 27 |
+| Correct executions | 0 |
+| Incorrect executions | 27 |
+| Timeouts | 0 |
+| Correctness failure rate | 100% |
+
+All 64 histogram buckets differed from their serial reference values in every execution.
+
+The reported median values were calculated independently for each metric from its corresponding three measurements.
+
+## 6. Analysis and Discussion
+
+### 6.1 Effect of Increasing the Number of Threads
+
+For every tested workload configuration, increasing the number of threads increased the median error in both the total counter and the histogram.
+
+For W = 1 and C = 64, the total counter error increased from 20.20% with two threads to 63.94% with four threads and 67.08% with eight threads.
+
+Similarly, the histogram error increased from 13.42% to 49.34% and subsequently to 56.41%.
+
+For W = 10 and C = 64, the total error increased from approximately 0.50% with two threads to 52.25% with eight threads.
+
+These observations are consistent with the hypothesis that increasing the number of concurrent threads increases the opportunities for overlapping read-modify-write operations on shared memory.
+
+When multiple threads simultaneously access and modify the same counter or histogram bucket, one thread may overwrite an update performed by another thread.
+
+Although increasing the number of threads distributes the computational workload among more workers, it also increases competition for the shared statistics structure.
+
+Without synchronization, this competition compromises correctness.
+
+### 6.2 Effect of the Private Workload W
+
+The experiments demonstrated that the amount of private computation substantially affected the observed magnitude of race-induced errors.
+
+For C = 64 and N = 2:
+
+    W = 1  → Total Error = 20.20%
+    W = 10 → Total Error = 0.50%
+
+The histogram error also decreased from 13.42% to 0.28%.
+
+Increasing W causes each worker thread to spend more time calculating private hash values before accessing shared memory.
+
+The shared workload remains unchanged because C is still equal to 64.
+
+The longer private computation may therefore reduce the frequency and temporal overlap of shared-memory accesses.
+
+This interpretation is supported by the consistently lower error percentages observed for W = 10 compared with W = 1 at the same thread counts.
+
+However, increasing W does not eliminate the underlying race condition.
+
+For example, when eight threads were used, the total counter error for W = 10 remained substantial at 52.25%.
+
+Therefore, increasing private computation may reduce the observed frequency or severity of conflicting accesses, but it cannot provide correctness guarantees.
+
+### 6.3 Effect of Reducing the Shared Workload C
+
+An additional experiment was conducted by reducing C from 64 to 16 while maintaining W = 1 and the same total number of processed records.
+
+Reducing C decreases the number of histogram updates performed during each record-processing iteration.
+
+The observed effects were different for the total counter and the histogram.
+
+| N | Total Error, C=64 | Total Error, C=16 | Histogram Error, C=64 | Histogram Error, C=16 |
+|---:|---:|---:|---:|---:|
+| 2 | 20.20% | 32.79% | 13.42% | 14.36% |
+| 4 | 63.94% | 70.07% | 49.34% | 35.70% |
+| 8 | 67.08% | 79.17% | 56.41% | 40.88% |
+
+Reducing C increased the total counter error at every tested thread count.
+
+For eight threads, the total counter error increased from 67.08% to 79.17%.
+
+At the same time, the histogram error decreased for four and eight threads, although a small increase was observed with two threads.
+
+This result demonstrates that reducing the shared workload does not necessarily reduce errors in every shared variable.
+
+One possible explanation is that reducing C allows worker threads to finish the histogram update loop sooner and reach the total counter more frequently.
+
+Since all threads update the same total counter, an increased frequency of accesses may increase the probability of overlapping counter increments.
+
+In contrast, histogram updates are distributed across 64 different memory locations. Reducing the number of histogram operations per record may reduce some opportunities for overlapping accesses to these individual buckets.
+
+These mechanisms provide a plausible explanation for the different observed trends.
+
+However, the experiment did not directly measure the exact timing or overlap of individual shared-memory accesses. Therefore, these explanations should be treated as hypotheses supported by the observed results rather than independently verified causal mechanisms.
+
+The C = 16 experiment also demonstrated that shortening the shared workload cannot replace synchronization.
+
+### 6.4 Difference Between Attempted and Recorded Operations
+
+Every execution reported exactly 20,000,000 attempted operations.
+
+However, the shared total counter frequently contained a substantially smaller value.
+
+For example, in the first execution with N = 2, W = 1, and C = 64:
+
+    Attempted operations = 20,000,000
+    Expected total       = 20,000,000
+    Actual total         = 16,150,273
+
+The difference was:
+
+    Lost Total Updates =
+        20,000,000 - 16,150,273
+
+    Lost Total Updates = 3,849,727
+
+This corresponds to an error of approximately 19.25% in that individual execution.
+
+The distinction is important because the worker threads did not simply skip millions of assigned records.
+
+Their individual operation counters indicated that all assigned loop iterations were performed.
+
+Instead, many increments were not reflected in the final shared counter.
+
+The observation is consistent with concurrent updates overwriting one another.
+
+This demonstrates that completing all computational iterations does not guarantee that the resulting shared data are correct.
+
+### 6.5 Why Total and Histogram Errors Are Different
+
+The total counter is a single shared memory location that every worker thread updates once per processed record.
+
+The histogram consists of 64 separate counters, and each update selects one of these counters according to a deterministic pseudo-random value.
+
+Consequently, all worker threads necessarily compete for the same total counter, whereas histogram updates are distributed across multiple buckets.
+
+This difference in access patterns can influence both the probability of conflicting updates and the behavior of the processor cache subsystem.
+
+For all tested configurations, the total counter error was larger than the histogram error.
+
+This observation is consistent with the total counter representing a concentrated point of shared-memory access.
+
+Nevertheless, the histogram remained incorrect in every experiment, and distributing updates among different buckets did not provide sufficient protection against concurrent modifications.
+
+### 6.6 Maximum Score Analysis
+
+Despite the substantial errors observed in the total counter and histogram, the maximum hash score matched the serial reference in every execution.
+
+The expected maximum score for W = 1 was:
+
+    18446743028858223849
+
+The expected maximum score for W = 10 was:
+
+    18446743191332063255
+
+Unlike the total and histogram counters, the maximum score is updated only when a newly calculated hash exceeds the previously recorded maximum.
+
+Consequently, writes to the maximum score generally occur less frequently than counter increments.
+
+This may reduce the opportunities for conflicting modifications.
+
+However, the following operation remains unsynchronized:
+
+    if (h > S->max_score) {
+        S->max_score = h;
+    }
+
+A race condition is still possible because the comparison and assignment are not performed as a single atomic operation.
+
+The fact that the maximum score happened to remain correct in all reported experiments does not prove that its implementation is thread-safe.
+
+Overall correctness requires every shared result to be correct, not merely the maximum score.
+
+### 6.7 Analysis of Execution Time
+
+For W = 1 and C = 64, the following median parallel execution times were observed:
+
+    N = 2 → 5.820002 seconds
+    N = 4 → 8.345587 seconds
+    N = 8 → 7.357886 seconds
+
+The corresponding median serial reference from Task 1a was 3.458347 seconds.
+
+Thus, the unsynchronized multithreaded implementation was slower than the original serial reference for all three thread counts in this configuration.
+
+This is particularly interesting because the parallel implementation contains no lock acquisition or release operations.
+
+A possible explanation is that frequent concurrent writes to shared cache lines introduce substantial cache-coherence traffic and competition for access to shared data.
+
+Although there is no explicit software lock, the hardware must still maintain cache coherence between processors.
+
+The shared histogram and counters can cause cache lines to be transferred or invalidated as different cores attempt to modify them.
+
+Additional factors may include thread scheduling, simultaneous multithreading, volatile memory accesses, and virtualization overhead.
+
+For W = 10 and C = 64, the parallel execution times were lower than the serial reference of 18.294570 seconds.
+
+The observed parallel times were:
+
+    N = 2 → 9.755357 seconds
+    N = 4 → 8.360151 seconds
+    N = 8 → 8.109891 seconds
+
+The larger private workload provides more independent computation that can potentially benefit from parallel execution.
+
+However, these programs produced incorrect shared results.
+
+Therefore, the observed execution-time reductions must not be interpreted as valid speedups of a correct implementation.
+
+The absence of hardware performance-counter measurements also means that the relative contributions of cache coherence, scheduling, and other hardware effects cannot be determined directly.
+
+### 6.8 Effect of Physical Cores and Logical Threads
+
+The experimental processor provides four physical cores and eight logical processors through simultaneous multithreading.
+
+When N increases from four to eight, the number of software worker threads exceeds the number of physical cores, although it remains within the number of reported logical processors.
+
+The logical processors belonging to the same physical core share certain hardware resources.
+
+Consequently, increasing the number of worker threads from four to eight does not necessarily double computational capacity.
+
+The experimental results showed that the execution-time and error changes between four and eight threads differed from the changes between two and four threads.
+
+This behavior may be influenced by simultaneous multithreading, scheduling, cache contention, and the virtualized execution environment.
+
+Since thread-to-core placement was not independently controlled in these measurements, the specific contribution of simultaneous multithreading cannot be isolated.
+
+## 7. Hypothesis-Based Experimental Interpretation
+
+Following the assignment's recommended structure, the main experimental observations were analyzed using the sequence:
+
+    I observed a result.
+    I proposed an explanation.
+    I checked the explanation using an experiment.
+
+| Observation | Proposed explanation | Experimental check | Measured result |
+|---|---|---|---|
+| Error increased with N. | More concurrent workers create additional opportunities for conflicting shared-memory updates. | Keep W and C fixed and increase N from 2 to 4 and 8. | For W=1 and C=64, total error increased from 20.20% to 63.94% and 67.08%. |
+| Increasing W reduced errors. | Longer private computation may decrease the overlap of shared-memory accesses. | Compare W=1 and W=10 at the same N and C. | For N=2 and C=64, total error decreased from 20.20% to 0.50%. |
+| Reducing C increased total counter error. | Shorter shared-work loops may allow more frequent visits to the same total counter. | Keep W=1 and compare C=64 against C=16. | For N=8, total error increased from 67.08% to 79.17%. |
+| Histogram error decreased for higher N when C was reduced. | Fewer histogram operations may reduce some opportunities for conflicting bucket updates. | Compare normalized histogram errors for C=64 and C=16. | For N=8, histogram error decreased from 56.41% to 40.88%. |
+| All worker iterations completed, but the total counter was incorrect. | Concurrent read-modify-write operations caused lost updates. | Compare individual worker operation counts with the shared total. | Every execution attempted 20,000,000 operations, but all shared totals were below the expected value. |
+| The maximum score remained correct. | Maximum-score writes occur conditionally and may conflict less frequently. | Compare the actual maximum score against the serial reference. | The maximum score matched in all 27 executions. |
+| Parallel execution was slower for W=1 and C=64. | Frequent shared-memory modifications may introduce cache-coherence overhead and resource contention. | Compare parallel execution times against the Task 1a serial baseline. | Parallel median times ranged from 5.820002 to 8.345587 seconds, compared with the serial median of 3.458347 seconds. |
+
+The workload and thread-count comparisons support these hypotheses, but they do not independently establish all proposed hardware-level mechanisms.
+
+Additional profiling or controlled scheduling experiments would be needed to isolate those mechanisms.
+
+## 8. Experimental Automation and Reproducibility
+
+The experiments were automated using the Bash script task1b.sh.
+
+The program was compiled using:
+
+    gcc -std=c11 -O2 -Wall -Wextra -pthread \
+        task1b.c -o task1b
+
+The main experimental configurations were equivalent to the following nested loops:
+
+    for W in 1 10; do
+        for N in 2 4 8; do
+            for run in 1 2 3; do
+                ./task1b "$N" "$W" 64 "$run"
+            done
+        done
+    done
+
+The additional C = 16 experiment was equivalent to:
+
+    for N in 2 4 8; do
+        for run in 1 2 3; do
+            ./task1b "$N" 1 16 "$run"
+        done
+    done
+
+The actual experiment script also handled output collection, raw data storage, timeout reporting, and statistical post-processing.
+
+The tee command was used to display the benchmark output in the terminal while simultaneously storing it in text files.
+
+The program generated machine-readable CSV records, which were subsequently extracted and organized into structured result files.
+
+Three independent executions were performed for every configuration, and the median values were calculated to reduce sensitivity to individual timing fluctuations.
+
+The source code used for the experiment was also copied into the results directory to improve reproducibility.
+
+## 9. CSV Output and Saved Experimental Evidence
+
+The standard benchmark CSV followed the assignment's required format:
+
+    lock,N,F,run,time_s,ops_min,ops_max,ok
+
+The lock field was assigned the value no_lock.
+
+The N field indicates the number of worker threads.
+
+The F field identifies the target serial fraction inherited from Task 1a. For the C = 16 experiments, the value NA was used because no equivalent calibration was performed for the reduced shared workload.
+
+The run field identifies the repetition number.
+
+The time_s field contains the measured parallel execution time.
+
+The ops_min and ops_max fields contain the minimum and maximum numbers of attempted operations among worker threads.
+
+The ok field contains 1 for a correct execution and 0 for an incorrect execution.
+
+All 27 executions produced ok = 0.
+
+An additional CSV file was generated to record the expected and actual total counters, expected and actual histogram sums, and number of mismatched histogram buckets.
+
+The following files were saved:
+
+    results/task1b/full_terminal.log
+    results/task1b/runs.csv
+    results/task1b/details.csv
+    results/task1b/summary.csv
+    results/task1b/source.c
+    results/task1b/benchmark_used.h
+    results/task1b/lscpu.txt
+    results/task1b/lscpu_e.txt
+    results/task1b/nproc.txt
+    results/task1b/perf_probe.txt
+    results/task1b/perf_status.txt
+    results/task1b/build.log
+
+Individual text files were also generated for all 27 benchmark executions.
+
+These files contain the original measurements and provide the evidence required to reproduce the reported tables and generate plots.
+
+## 10. Experimental Limitations
+
+Several limitations must be considered when interpreting these results.
+
+First, the unsynchronized implementation intentionally contains data races. Under the C standard, such data races result in undefined behavior. Therefore, the observed numerical error rates are specific to the tested implementation and environment and are not universally guaranteed.
+
+Second, the experiments were executed in a Docker/WSL2 environment. Virtualization and host operating-system scheduling may influence the timing and placement of worker threads.
+
+Third, the available perf utility could not collect the requested performance counters because appropriate tooling for the running WSL2 kernel was unavailable or restricted.
+
+Consequently, hardware performance metrics such as cache misses, processor cycles, retired instructions, and context-switch counts were not obtained through perf.
+
+The proposed cache-coherence and contention explanations are therefore based on the observed workload behavior rather than direct hardware-counter measurements.
+
+Fourth, the C = 16 experiment was not independently calibrated to a specific target serial fraction. It was designed as an additional comparison investigating the influence of the shared-work parameter.
+
+Finally, the execution times of the deliberately incorrect parallel implementation cannot be treated as performance measurements of a correct parallel algorithm.
+
+## 11. Conclusion
+
+Task 1b successfully demonstrated the consequences of concurrent access to shared memory without appropriate synchronization.
+
+All 27 benchmark executions completed, but every execution failed the correctness verification. Although all worker threads collectively attempted exactly 20,000,000 record-processing operations, the final shared counters and histogram values were consistently lower than their serial reference values.
+
+Increasing the number of worker threads increased the observed error rates for all tested workload configurations.
+
+Increasing the private workload from W = 1 to W = 10 reduced the observed errors at identical thread counts and shared-work sizes, but did not eliminate the race conditions.
+
+Reducing C from 64 to 16 produced different effects on the shared total counter and histogram. While histogram errors decreased for four and eight threads, total counter errors increased across every thread count.
+
+The most severe observed median total counter error was 79.17%, obtained with eight threads, W = 1, and C = 16.
+
+Furthermore, all 64 histogram buckets differed from their serial reference values in every execution, even though the maximum hash score happened to remain correct.
+
+The experiment confirms that neither volatile memory accesses nor balanced distribution of computational work is sufficient to ensure the correctness of shared-memory updates.
+
+Appropriate synchronization is required to prevent conflicting operations from corrupting shared data.
+
+These results establish the practical motivation for implementing and evaluating mutual-exclusion mechanisms in the subsequent tasks of the assignment.

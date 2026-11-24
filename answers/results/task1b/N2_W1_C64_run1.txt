@@ -1,0 +1,15 @@
+
+TASK 1b -- NO LOCK
+N=2 W=1 C=64 run=1 F_label=0.5
+Attempted operations = 20000000
+Expected total      = 20000000
+Actual total        = 16150273
+Expected histogram  = 1280000000
+Actual histogram    = 1114154757
+Expected max_score  = 18446743028858223849
+Actual max_score    = 18446743028858223849
+Mismatched buckets  = 64 / 64
+Parallel time       = 5.648220 seconds
+Correctness         = FAIL (race observed)
+CSV,no_lock,2,0.5,1,5.648220,10000000,10000000,0
+DETAIL,2,1,64,0.5,1,20000000,16150273,1280000000,1114154757,64,0

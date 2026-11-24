@@ -1,0 +1,24 @@
+
+Target F = 0.50
+Fixed W = 1
+Measured F = 0.5305
+
+Serial benchmark: W = 1
+Time = 3.429792 seconds
+Total = 20000000
+Histogram sum = 1280000000
+Max score = 18446743028858223849
+Correctness = PASS
+
+Target F = 0.10
+Fixed W = 10
+Measured F = 0.0871
+
+Serial benchmark: W = 10
+Time = 18.243367 seconds
+Total = 20000000
+Histogram sum = 1280000000
+Max score = 18446743191332063255
+Correctness = PASS
+
+Sink = 18087185399396437036

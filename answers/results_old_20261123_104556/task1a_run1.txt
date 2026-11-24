@@ -1,0 +1,26 @@
+
+Target F = 0.50
+Initial W = 1
+W = 1, T_private = 88.905 ns, T_shared = 98.882 ns, F = 0.5266
+Calibration accepted.
+
+Serial benchmark: W = 1
+Time = 3.450102 seconds
+Total = 20000000
+Histogram sum = 1280000000
+Max score = 18446743028858223849
+Correctness = PASS
+
+Target F = 0.10
+Initial W = 11
+W = 11, T_private = 891.387 ns, T_shared = 84.903 ns, F = 0.0870
+Calibration accepted.
+
+Serial benchmark: W = 11
+Time = 20.174462 seconds
+Total = 20000000
+Histogram sum = 1280000000
+Max score = 18446743328254251843
+Correctness = PASS
+
+Sink = 1455427900343985658

@@ -1,0 +1,34 @@
+Initial a = 75.861 ns
+Initial T_C = 84.784 ns
+
+============================
+Target F = 0.50
+Estimated W = 1
+Selected W = 1
+Private time = 82.676 ns
+Shared time = 84.846 ns
+Measured F = 0.5065
+
+Serial time = 3.458347 seconds
+Total = 20000000
+Histogram sum = 1280000000
+Max score = 18446743028858223849
+Correctness = PASS
+CSV,0.50,1,64,0.506478,3.458347,1
+
+============================
+Target F = 0.10
+Estimated W = 10
+Selected W = 10
+Private time = 826.443 ns
+Shared time = 83.628 ns
+Measured F = 0.0919
+
+Serial time = 18.294570 seconds
+Total = 20000000
+Histogram sum = 1280000000
+Max score = 18446743191332063255
+Correctness = PASS
+CSV,0.10,10,64,0.091892,18.294570,1
+
+Sink = 6572469842522439233
