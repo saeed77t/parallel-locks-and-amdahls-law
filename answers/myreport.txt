@@ -2333,7 +2333,354 @@ substitute for atomic synchronization.
 
 Correctness must be established before comparing
 the performance of different lock implementations.
+============================================================
+TASK 2 - ADDITIONAL ASSEMBLY ANALYSIS
+============================================================
 
+1. PURPOSE
+------------------------------------------------------------
+
+The optimized assembly of all three Peterson implementations
+was inspected to investigate the causes of the observed
+timeouts and incorrect results.
+
+The assembly files were generated using GCC 11.4.0
+with optimization level -O2.
+
+The following files were examined:
+
+    results/task2/plain.s
+    results/task2/volatile.s
+    results/task2/atomic.s
+
+
+2. PLAIN IMPLEMENTATION
+------------------------------------------------------------
+
+The original C code was:
+
+    occupied[id] = 1;
+    last = id;
+
+    while (occupied[other] == 1 && last == id)
+    {
+    }
+
+The generated assembly of the standalone lock function
+contained the following instructions:
+
+    movl    %edi, last(%rip)
+    movl    $1, (%rdx,%rax,4)
+
+This shows that the compiler reordered the two ordinary
+shared-variable stores in this function.
+
+More importantly, the generated waiting loop was:
+
+    cmpl    $1, (%rdx,%rax,4)
+    jne     .L39
+
+    .L38:
+        jmp .L38
+
+The compiler removed repeated memory reads from the
+waiting loop.
+
+It also eliminated the repeated evaluation of last.
+
+Once execution reaches .L38, it repeatedly jumps to
+the same instruction without checking shared memory.
+
+The optimized worker function contains a similar loop:
+
+    cmpl    $1, (%rbx,%rdi,4)
+    jne     .L33
+
+    .L31:
+        jmp .L31
+
+This confirms that the infinite-loop structure is also
+present in the code executed by the worker threads.
+
+The assembly provides direct evidence of the compiler
+optimization responsible for the possible infinite wait.
+
+Experimental observation:
+
+    Plain implementation:
+    20 timeouts out of 20 experiments.
+
+The observed timeouts are consistent with the generated
+unconditional infinite loops.
+
+
+3. VOLATILE IMPLEMENTATION
+------------------------------------------------------------
+
+The volatile version generated the following waiting loop:
+
+    .L40:
+        movl    last(%rip), %eax
+        cmpl    %edi, %eax
+        jne     .L36
+
+    .L38:
+        movl    (%rcx,%rdx,4), %eax
+        cmpl    $1, %eax
+        je      .L40
+
+Unlike the plain implementation, this version repeatedly
+reads the required shared lock variables.
+
+The volatile qualifier therefore prevented the specific
+spin-loop optimization observed in the plain version.
+
+However, the stores were implemented using ordinary movl
+instructions, and the lock did not provide the necessary
+StoreLoad ordering guarantee.
+
+Experimental observation:
+
+    Completed runs: 20/20
+    Correct runs:    0/20
+
+The volatile qualifier was sufficient to preserve the
+relevant lock-variable accesses in this generated code,
+but it was insufficient for correct synchronization.
+
+
+4. EXPLANATION OF THE EXACT 50% COUNTER ERROR
+------------------------------------------------------------
+
+A particularly interesting experimental result was that
+the volatile implementation always produced exactly
+10,000,000 instead of 20,000,000 for the shared counter.
+
+The assembly revealed an additional compiler optimization
+that explains this observation.
+
+The shared structure has the following memory layout:
+
+    hist[64]:  offsets 0-511
+    total:     offset 512
+    max_score: offset 520
+
+Consequently:
+
+    512+S(%rip)
+
+represents the shared total counter.
+
+Before the main worker loop, the volatile implementation
+loads the shared counter:
+
+    movq    512+S(%rip), %rax
+    movq    %rax, 40(%rsp)
+
+The initial value is saved in a thread-local stack slot.
+
+The compiler does not generate an individual increment
+of the shared total counter inside every iteration.
+
+Instead, after the main loop finishes, it calculates the
+final value using the initial counter and the number of
+iterations:
+
+    movl    $19999999, %eax
+    movq    40(%rsp), %rdi
+    subq    %r9, %rax
+    shrq    %rax
+    leaq    1(%rdi,%rax), %rax
+
+It then writes the final value to shared memory:
+
+    movq    %rax, 512+S(%rip)
+
+The compiler has effectively combined all counter
+increments into one final update.
+
+Each thread performs 10,000,000 iterations.
+
+If both threads read an initial counter value of zero,
+both independently calculate:
+
+    0 + 10,000,000 = 10,000,000
+
+Both subsequently write that value to the same shared
+counter.
+
+One final write overwrites the other, leaving:
+
+    Actual total = 10,000,000
+
+instead of:
+
+    Expected total = 20,000,000
+
+This mechanism is consistent with the exact 50% error
+observed in all 20 volatile experiments.
+
+The assembly directly confirms that the shared counter
+load and final store were moved outside the intended
+critical-section boundaries.
+
+Therefore, the counter error should not be attributed
+exclusively to CPU StoreLoad reordering.
+
+Compiler optimization of the non-atomic shared data
+also contributed to the failure of the volatile
+implementation.
+
+The precise runtime values loaded by each thread were
+not traced directly, but the generated code provides
+strong evidence for the explanation.
+
+The incorrect histogram results are additional evidence
+that the implementation did not safely synchronize
+access to the shared state.
+
+
+5. ATOMIC IMPLEMENTATION
+------------------------------------------------------------
+
+The atomic implementation generated the following
+instructions when acquiring the lock:
+
+    xchgl   (%rdx,%rcx,4), %esi
+    xchgl   last(%rip), %ecx
+
+On x86, an XCHG instruction with a memory operand
+has implicit locked behavior.
+
+These instructions implement the sequentially consistent
+atomic stores required by our C11 implementation.
+
+The generated atomic worker also contains:
+
+    addq    $1, 512+S(%rip)
+
+inside the main processing loop.
+
+Unlike the volatile implementation, the shared counter
+is incremented during each protected iteration.
+
+The lock is subsequently released using:
+
+    xchgl   (%rax), %edi
+
+The ordinary shared counter does not need an atomic
+increment because the correct Peterson lock provides
+mutual exclusion.
+
+Experimental observation:
+
+    Atomic implementation:
+    20 correct results out of 20 experiments.
+
+All histogram buckets, the total counter and the maximum
+score matched the serial reference.
+
+
+6. HYPOTHESIS VALIDATION
+------------------------------------------------------------
+
+Hypothesis 1:
+
+    The plain implementation hangs because the compiler
+    removes repeated reads from the waiting loop.
+
+Evidence:
+
+    .L31:
+        jmp .L31
+
+Measured result:
+
+    20/20 timeouts.
+
+Conclusion:
+
+    The generated assembly directly confirms the
+    existence of an infinite loop without new
+    shared-memory reads.
+
+
+Hypothesis 2:
+
+    Compiler optimization contributes to the exact
+    50% shared counter error in the volatile version.
+
+Evidence:
+
+    The initial shared counter is loaded before the
+    main worker loop.
+
+    The final counter value is written after the loop.
+
+Measured result:
+
+    Expected total: 20,000,000
+    Actual total:   10,000,000
+
+    Observed in all 20 volatile experiments.
+
+Conclusion:
+
+    The assembly confirms the counter optimization
+    and strongly supports the proposed explanation
+    for the repeated 50% error.
+
+
+Hypothesis 3:
+
+    Correct atomic synchronization prevents unsafe
+    compiler and processor memory-ordering behavior.
+
+Evidence:
+
+    Memory-operand XCHG instructions are present.
+
+    The shared counter increment remains inside the
+    protected processing loop.
+
+Measured result:
+
+    20/20 successful atomic experiments.
+
+Conclusion:
+
+    The assembly and experimental results support
+    the correctness of the atomic implementation.
+
+
+7. FINAL CONCLUSION
+------------------------------------------------------------
+
+The assembly inspection revealed important differences
+between the three Peterson implementations.
+
+The plain implementation contained unconditional
+infinite waiting loops.
+
+The volatile implementation preserved repeated reads
+of the lock variables but did not provide correct
+inter-thread synchronization.
+
+Furthermore, its ordinary shared counter was optimized
+into an initial load and a single final store.
+
+The atomic implementation generated appropriate
+synchronization instructions and preserved the shared
+counter update inside the protected loop.
+
+This investigation demonstrates why correct concurrent
+programming requires both a valid synchronization
+algorithm and the appropriate language-level and
+processor-level memory ordering guarantees.
+
+============================================================
+END OF TASK 2 ASSEMBLY ANALYSIS
+============================================================
 ============================================================
 END OF TASK 2
 ============================================================
