@@ -2684,3 +2684,833 @@ END OF TASK 2 ASSEMBLY ANALYSIS
 ============================================================
 END OF TASK 2
 ============================================================
+
+
+
+#######################################
+# Task 3 — The Lock Zoo (N Threads): Implementation, Spin Hints, Uncontended Cost, and Fairness
+
+## 1. Objective
+
+The objective of Task 3 was to design, implement, verify, and evaluate five N-thread mutual-exclusion locks using C11 atomics (`<stdatomic.h>`) and POSIX threads (`pthread_mutex_t`). Whereas Task 2 examined Peterson's two-thread algorithm and demonstrated why sequentially consistent atomics are required to prevent compiler loop hoisting and hardware StoreLoad reordering, Task 3 extends synchronization to arbitrary thread counts ($N \ge 1$) and explores the practical trade-offs between throughput, cache-coherence traffic, CPU utilization, scheduling overhead, and fairness.
+
+Five synchronization mechanisms were implemented and evaluated:
+
+1. **TAS (Test-and-Set):** Continuously executes an atomic test-and-set operation until it succeeds in acquiring the lock.
+2. **TTAS (Test-and-Test-and-Set):** Spins on a read-only atomic load until the lock appears free, and only then attempts an atomic exchange.
+3. **TTAS + Exponential Backoff:** Extends TTAS by inserting a spin-wait delay after every failed acquisition attempt, starting at 16 spins and doubling on each consecutive failure up to a maximum of 1,024 spins.
+4. **Ticket Lock:** Assigns each arriving thread a unique ticket number using an atomic fetch-and-add on `next_ticket` and makes it wait until `now_serving` equals its ticket, enforcing strict FIFO ordering.
+5. **`pthread_mutex_t`:** The operating-system-backed POSIX reference lock (implemented via Linux futexes in glibc).
+
+Task 3 addresses four specific engineering goals:
+
+- Verify functional correctness across all five locks under both fixed-work and timed high-contention workloads.
+- Justify the use of `memory_order_acquire` and `memory_order_release` (with `memory_order_relaxed` spin reads) instead of `memory_order_seq_cst`.
+- Evaluate the architectural impact of the x86 `PAUSE` spin hint (`-DUSE_PAUSE`) on TTAS at $F = 0.1$ for $N = H$ and $N = 2H$.
+- Measure uncontended single-thread lock/unlock cost (**Task 3a**) and contended fairness (**Task 3b**, reporting `max/min` acquisition ratio and Jain's fairness index $J$ at $N = H$ and $N = 2H$).
+
+---
+
+## 2. Experimental Configuration and Hardware Environment
+
+All experiments were executed on the same virtualized Linux container (Docker on Microsoft WSL2) used in Tasks 1 and 2, using the calibrated $F = 0.1$ workload ($W = 10, C = 64$) from Task 1a for fixed-work runs and $W = 0, C = 64$ for the 1-second fairness benchmark.
+
+| Parameter | Reported Value |
+|---|---|
+| Processor | Intel(R) Core(TM) i7-7700HQ CPU @ 2.80 GHz |
+| Architecture | x86_64 (Little Endian) |
+| Physical cores | 4 |
+| Logical processors ($H$) | 8 (2 SMT threads per core) |
+| Oversubscribed thread count ($2H$) | 16 |
+| Sockets / NUMA nodes | 1 socket, 1 NUMA node (CPUs 0–7) |
+| Core-to-CPU topology (`lscpu -e`) | Core 0: CPUs 0,1; Core 1: CPUs 2,3; Core 2: CPUs 4,5; Core 3: CPUs 6,7 |
+| L1 data cache | 128 KiB (4 instances, 32 KiB per core) |
+| L1 instruction cache | 128 KiB (4 instances, 32 KiB per core) |
+| L2 cache | 1 MiB (4 instances, 256 KiB per core) |
+| Shared L3 cache | 6 MiB (1 shared instance) |
+| Virtualization | Microsoft WSL2 (full virtualization) |
+| Compiler | GCC 11.4.0 (`gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0`) |
+| Compiler flags (standard) | `-std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE` |
+| Compiler flags (pause ablation) | `-std=c11 -O2 -Wall -Wextra -pthread` (without `-DUSE_PAUSE`) |
+| Fixed-work iterations (`ITERS`) | 20,000,000 records |
+| Critical-section size ($C$) | 64 histogram updates + `total++` + `max_score` update |
+| Fairness duration | 1.0 second (`W = 0`, `C = 64`) |
+| Repetitions per configuration | 3 (median reported) |
+| Parallel execution timeout | 60 seconds internal (`SIGALRM`), 120 seconds external wrapper |
+| Thread pinning | None (`affinity: 0-7`) |
+| CPU frequency governor | Unavailable in Docker/WSL2 sysfs |
+| Performance counters (`perf`) | Unavailable in WSL2; `getrusage(RUSAGE_SELF)` fallback used for CPU time (`task-clock`) and context switches |
+
+A total of 60 independent benchmark executions were performed in the main run:
+
+- 3 serial baseline runs ($N = 1, W = 10$).
+- 15 uncontended lock runs (5 locks × 1 thread × 3 reps, Task 3a).
+- 30 fairness runs (5 locks × 2 thread counts [8, 16] × 3 reps, Task 3b).
+- 12 TTAS spin-hint comparison runs (2 thread counts [8, 16] × 2 pause variants × 3 reps).
+
+During compilation with `-Wall -Wextra`, GCC reported one non-fatal warning in `timeout_handler`: ignoring the return value of `write()` declared with `warn_unused_result`. Compilation succeeded cleanly for both `task3_pause` and `task3_nopause`, and no errors occurred during execution.
+
+---
+
+## 3. Lock Designs, Memory Ordering, and Spin Hints
+
+### 3.1 Lock Implementations
+
+The five locks were implemented inside `task3.c` using standard C11 `<stdatomic.h>` primitives and `<pthread.h>`:
+
+1. **TAS (`atomic_flag tas_flag = ATOMIC_FLAG_INIT`):**
+   Every waiting thread repeatedly calls `atomic_flag_test_and_set_explicit(&tas_flag, memory_order_acquire)`. Because every iteration executes an atomic read-modify-write (`xchgb` on x86), waiting cores continuously request exclusive ownership of the lock's cache line, causing heavy cache-coherence invalidation traffic under contention. Unlocking clears the flag via `atomic_flag_clear_explicit(&tas_flag, memory_order_release)`.
+
+2. **TTAS (`atomic_int ttas_flag = 0`):**
+   Because `atomic_flag` only supports test-and-set and clear (it cannot be read without modifying it), TTAS uses an `atomic_int` where `0` means free and `1` means taken. Waiting threads first spin in a read-only loop using `atomic_load_explicit(&ttas_flag, memory_order_relaxed) == 1`. This allows all waiting cores to keep the lock's cache line in the Shared (S) coherence state locally without generating bus invalidations. Only when the flag is observed as `0` does a thread attempt `atomic_exchange_explicit(&ttas_flag, 1, memory_order_acquire) == 0`. Unlocking writes `0` with `memory_order_release`.
+
+3. **TTAS + Exponential Backoff (`atomic_int backoff_flag = 0`):**
+   Starts identically to TTAS with a read-only spin loop. However, when a thread sees the lock free and loses the `atomic_exchange_explicit` race to another thread, it executes a local backoff loop of `delay` `SPIN_HINT()` iterations before retrying. The delay starts at `16` and doubles (`delay *= 2`) after each failed exchange up to a cap of `1024`. This staggers retry attempts and breaks up the "thundering herd" of simultaneous atomic exchanges whenever the lock is released.
+
+4. **Ticket Lock (`atomic_uint next_ticket = 0`, `atomic_uint now_serving = 0`):**
+   Each arriving thread obtains a unique sequential ticket using `atomic_fetch_add_explicit(&next_ticket, 1, memory_order_relaxed)` and then spins until `atomic_load_explicit(&now_serving, memory_order_acquire) == my_ticket`. Unlocking increments `now_serving` by `1` using `atomic_fetch_add_explicit(&now_serving, 1, memory_order_release)`. Because threads enter the critical section strictly in ticket order, the Ticket Lock guarantees FIFO fairness when all threads have active CPU cores.
+
+5. **`pthread_mutex_t` (`pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER`):**
+   Delegates mutual exclusion to the POSIX threads library (`pthread_mutex_lock` / `pthread_mutex_unlock`). Under uncontended conditions, glibc acquires the mutex in user space via an atomic instruction; under contention, waiting threads transition into the Linux kernel via a `futex` system call and sleep until woken by the unlocking thread.
+
+### 3.2 Memory Ordering Justification (`acquire` / `release` vs. `seq_cst`)
+
+Using `memory_order_acquire` to acquire a lock and `memory_order_release` to release it is sufficient for mutual exclusion without needing `memory_order_seq_cst`. The `release` store in `unlock()` ensures that all memory reads and writes performed inside the critical section become visible before the lock is freed, while the matching `acquire` operation in `lock()` ensures that the next thread acquiring the lock observes all of those updates before entering its own critical section. Together, they establish a *synchronizes-with* / *happens-before* chain across consecutive critical sections without incurring the stronger global total-order fencing required by `seq_cst`, and spin-read polling loops can safely use `memory_order_relaxed` because they only test whether the lock appears free before executing the `acquire` exchange.
+
+### 3.3 The `SPIN_HINT()` Macro and x86 `PAUSE`
+
+Every spin loop executes the `SPIN_HINT()` macro:
+
+    #ifdef USE_PAUSE
+      #include <immintrin.h>
+      #define SPIN_HINT() _mm_pause()
+    #else
+      #define SPIN_HINT() ((void)0)
+    #endif
+
+On x86-64 processors, `_mm_pause()` emits the `PAUSE` instruction (encoded as `rep nop`). It provides two major architectural benefits inside busy-wait loops:
+
+1. **Pipeline-flush avoidance:** Without `PAUSE`, an out-of-order CPU speculatively issues many overlapping loads of the lock variable. When another core finally releases the lock and modifies the cache line, the spinning core detects a memory-order violation and must flush its entire pipeline. `PAUSE` throttles speculative loop iterations and eliminates this exit penalty.
+2. **SMT sibling friendliness:** On a Simultaneous Multithreading (SMT) core such as the i7-7700HQ (2 hardware threads per physical core), `PAUSE` briefly yields shared front-end and execution resources so the sibling hardware thread—which may be holding the lock or doing useful `private_work`—can make faster progress.
+
+---
+
+## 4. Implementation Methodology and Code Walkthrough
+
+The Task 3 experimental framework consists of three files: `task3.c` (the C benchmark binary), `run_task3.sh` (the automation runner), and `plots_task3.py` (the statistical summary and plotting script).
+
+### 4.1 `task3.c` — Structure and Function-by-Function Explanation
+
+1. **Configuration and Lock Dispatch (`enum`, `lock_names`, `take_lock()`, `release_lock()`):**
+   The program accepts six command-line arguments: `mode lock N W run iterations`. The `mode` selects one of three execution modes:
+   - `serial`: Lock-free single-threaded baseline (`N = 1`, `W = 10`).
+   - `fixed`: Strong-scaling parallel benchmark splitting `iterations` cyclically across `N` threads (`W = 10` for $F = 0.1$ or `W = 1` for $F = 0.5$).
+   - `fair`: 1-second contention fairness benchmark (`W = 0`, `iterations = 0`).
+
+   The global `lock_id` selects the active lock inside `take_lock()` and `release_lock()` via a `switch` statement (which GCC compiles into a fast jump table, verified in Section 8).
+
+2. **Startup Synchronization (`pthread_barrier_t` and `atomic_int go`):**
+   Before timing begins in parallel modes, the main thread initializes a barrier for `N + 1` participants (`N` worker threads plus `main`), spawns all worker threads, and waits at `pthread_barrier_wait(&barrier)`. Only after all workers have reached the barrier does `main` record the initial `getrusage` snapshot, capture `start` via `clock_gettime(CLOCK_MONOTONIC, &start)`, arm `alarm(60)`, and set `atomic_store(&go, 1)`. Each worker spins on `while (atomic_load(&go) == 0) SPIN_HINT();` so that thread creation latency is completely excluded from the measured region.
+
+3. **Worker Execution (`worker()`):**
+   - **Fixed-work branch (`!fairness`):** Each thread processes records `i = id, id + N, id + 2N, ... < iterations`. For each record, `private_work(i, W)` runs outside the lock and `shared_work(&S, h, C)` runs between `take_lock()` and `release_lock()`. Each thread counts its own completed iterations locally in `count` and writes `counts[id] = count` upon exit.
+   - **Fairness branch (`fairness`):** With `W = 0`, each thread loops `while (atomic_load(&stop) == 0)` calling `take_lock()`, `shared_work(&S, FAIR_SCORE, C)` (using fixed constant `FAIR_SCORE = 1469598103934665603ULL`), `release_lock()`, and `count++`. Meanwhile, the main thread sleeps for exactly 1 second using `clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &deadline, NULL)` (retrying on `EINTR`) and then sets `atomic_store(&stop, 1)` before joining all workers.
+
+4. **Timeout Handler (`timeout_handler()`):**
+   Registered to `SIGALRM` via `signal(SIGALRM, timeout_handler)`. If the timed region exceeds 60 seconds, it writes `PARALLEL_TIMEOUT\n` to `STDERR_FILENO` and immediately terminates with `_exit(124)`. None of the 60 Task 3 runs reached this timeout.
+
+5. **Exact Correctness Verification:**
+   After timing stops (`alarm(0)` and `clock_gettime` end), `main()` computes the exact expected `shared_t` state:
+   - In `fixed` and `serial` modes, it executes the full serial reference loop over `0..iterations-1` and verifies that every worker processed its exact share `iterations / N + (t < iterations % N)`.
+   - In `fair` mode, because every acquisition calls `shared_work(&S, FAIR_SCORE, C)` with the same score, it computes one reference call `one` and multiplies each bucket by `ops_total` (`expected.hist[j] = one.hist[j] * ops_total`, `expected.total = ops_total`, `expected.max_score = FAIR_SCORE`).
+   - It then compares all 64 histogram buckets individually (`mismatch == 0`), `S.total == expected.total`, and `S.max_score == expected.max_score`. Only if every check passes is `ok = 1` printed.
+
+6. **Resource and Fairness Metrics:**
+   - **CPU time (`task-clock` fallback):** Calculated from `getrusage(RUSAGE_SELF)` difference: `(ru_utime + ru_stime)` after minus before.
+   - **Context switches:** Calculated as `(after.ru_nvcsw - before.ru_nvcsw) + (after.ru_nivcsw - before.ru_nivcsw)`.
+   - **Fairness metrics (in `fair` mode):**
+     - `max/min` ratio = `ops_max / ops_min` (or `"inf"` if `ops_min == 0`).
+     - Jain's fairness index:
+       $$J = \frac{\left(\sum_{i=0}^{N-1} x_i\right)^2}{N \sum_{i=0}^{N-1} x_i^2}$$
+       computed in `long double` precision, where $J = 1.0$ denotes perfect fairness and $J \to 1/N$ denotes total starvation by one thread.
+
+7. **Structured Output:**
+   Every run prints per-thread lines (`THREAD,tid,count`), the required standard CSV line (`CSV,lock,N,F,run,time_s,ops_min,ops_max,ok`), and an extended `METRICS,...` line for automated post-processing.
+
+### 4.2 `run_task3.sh` and `plots_task3.py`
+
+- **`run_task3.sh`** supports a fast correctness smoke test (`./run_task3.sh test`, 100k iterations, 1 rep) and the full benchmark (`./run_task3.sh` / `main`, 20M iterations, 3 reps). It logs hardware info, probes `perf`, compiles both `task3_pause` (`-DUSE_PAUSE`) and `task3_nopause`, generates assembly (`pause.s` and `nopause.s`), extracts `take_lock` and `release_lock` assembly into `assembly_analysis.txt`, executes all 60 runs saving raw outputs into `runs.csv` and `thread_counts.csv`, and invokes `plots_task3.py`.
+- **`plots_task3.py`** computes medians across valid passing runs (`ok == "1"`), derives `lock_cost_ns = ((time_s - serial_time) / ITERS) * 1e9`, `speedup = serial_time / time_s`, `karp_flatt = ((1 / speedup) - (1 / N)) / (1 - (1 / N))` (for `2 <= N <= H`), writes `summary.csv`, and generates seven 300 DPI bar plots inside `results/task3/plots/`.
+
+---
+
+## 5. Experimental Results
+
+### 5.1 Overall Validation Summary
+
+| Metric | Value |
+|---|---:|
+| Total benchmark executions | 60 |
+| Passed correctness checks (`ok = 1`, `Mismatch = 0`) | 60 |
+| Failed correctness checks (`ok = 0`) | 0 |
+| Timeouts (>60 s) | 0 |
+| Execution errors | 0 |
+| Overall pass rate | **100%** |
+
+Every fixed-work run (`serial`, `uncontended`, `pause_comparison`) matched `total = 20,000,000`, `histogram sum = 1,280,000,000`, `max_score = 18446743191332063255`, and `0` mismatched buckets. Every fairness run matched `S.total == sum(counts[t])`, `histogram sum == 64 * ops_total`, `max_score = 1469598103934665603`, and `0` mismatched buckets.
+
+---
+
+### 5.2 Serial Reference Baseline (`N = 1, W = 10, F = 0.1, C = 64`)
+
+| Run | Wall Time (s) | CPU Time (s) | Task-Clock (ms) | Context Switches | Correctness |
+|---:|---:|---:|---:|---:|---|
+| 1 | 18.917116 | 18.914921 | 18,914.921 | 38 | PASS |
+| 2 | 18.691686 | 18.689881 | 18,689.881 | 32 | PASS |
+| 3 | 17.823079 | 17.821267 | 17,821.267 | 32 | PASS |
+| **Median** | **18.691686** | **18.689881** | **18,689.881** | **32.0** | **3/3 PASS** |
+
+Notice the spread across the three serial runs: Run 1 (`18.917 s`) and Run 2 (`18.692 s`) were slower than Run 3 (`17.823 s`) by `1.094 s` (`54.7 ns` per iteration), reflecting WSL2 / host CPU frequency scaling and warm-up variability.
+
+---
+
+### 5.3 Task 3a — Uncontended Lock Cost (`N = 1, W = 10, F = 0.1, -DUSE_PAUSE`)
+
+#### 5.3.1 Individual Runs
+
+| Lock | Run | Wall Time (s) | CPU Time (s) | Context Switches | Status |
+|---|---:|---:|---:|---:|---|
+| `tas` | 1 | 17.904238 | 17.897544 | 33 | PASS |
+| `tas` | 2 | 17.872206 | 17.867602 | 31 | PASS |
+| `tas` | 3 | 17.864596 | 17.856652 | 38 | PASS |
+| `ttas` | 1 | 17.975170 | 17.971085 | 38 | PASS |
+| `ttas` | 2 | 17.885337 | 17.880702 | 36 | PASS |
+| `ttas` | 3 | 17.937385 | 17.932395 | 39 | PASS |
+| `backoff` | 1 | 18.061488 | 18.056206 | 42 | PASS |
+| `backoff` | 2 | 17.933647 | 17.929170 | 42 | PASS |
+| `backoff` | 3 | 17.759471 | 17.756257 | 38 | PASS |
+| `ticket` | 1 | 17.742107 | 17.738355 | 34 | PASS |
+| `ticket` | 2 | 17.859758 | 17.854549 | 35 | PASS |
+| `ticket` | 3 | 17.779651 | 17.774941 | 41 | PASS |
+| `mutex` | 1 | 17.942613 | 17.939479 | 35 | PASS |
+| `mutex` | 2 | 17.960291 | 17.956311 | 34 | PASS |
+| `mutex` | 3 | 18.210050 | 18.204265 | 43 | PASS |
+
+#### 5.3.2 Median Summary Table (Task 3a)
+
+| Lock | Median Time (s) | Median CPU (s) | Median CtxSw | Raw Delta vs. Serial Median (ns/op) | Delta vs. Warm Serial Run 3 (ns/op) | Speedup vs. Serial Median |
+|---|---:|---:|---:|---:|---:|---:|
+| `serial` | 18.691686 | 18.689881 | 32.0 | 0.000 | — | 1.0000 |
+| `tas` | 17.872206 | 17.867602 | 33.0 | -40.974 | +2.456 | 1.0459 |
+| `ttas` | 17.937385 | 17.932395 | 38.0 | -37.715 | +5.715 | 1.0421 |
+| `backoff` | 17.933647 | 17.929170 | 42.0 | -37.902 | +5.528 | 1.0423 |
+| `ticket` | 17.779651 | 17.774941 | 35.0 | -45.602 | -2.171 | 1.0513 |
+| `mutex` | 17.960291 | 17.956311 | 35.0 | -36.570 | +6.861 | 1.0407 |
+
+---
+
+### 5.4 Task 3b — Fairness Test (`W = 0, C = 64, 1.0 s, -DUSE_PAUSE`)
+
+#### 5.4.1 Individual Runs
+
+| Lock | N | Run | Wall Time (s) | Total Ops | Ops Min | Ops Max | Max/Min Ratio | Jain's Index ($J$) | CPU Time (s) | CtxSw |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `tas` | 8 | 1 | 1.000465 | 1,817,529 | 209,636 | 248,283 | 1.184353 | 0.994528338 | 7.913455 | 768 |
+| `tas` | 8 | 2 | 1.000357 | 2,346,044 | 99,288 | 557,586 | 5.615845 | 0.685519397 | 7.798817 | 1,580 |
+| `tas` | 8 | 3 | 1.001027 | 1,819,996 | 211,985 | 242,007 | 1.141623 | 0.997622072 | 7.830606 | 1,476 |
+| `tas` | 16 | 1 | 1.001324 | 874,647 | 26,504 | 78,452 | 2.960006 | 0.916255588 | 7.795009 | 2,380 |
+| `tas` | 16 | 2 | 1.004656 | 1,113,986 | 24,932 | 178,499 | 7.159434 | 0.766885363 | 7.934605 | 2,653 |
+| `tas` | 16 | 3 | 1.000707 | 1,172,700 | 28,978 | 154,398 | 5.328111 | 0.797168239 | 7.231150 | 5,273 |
+| `ttas` | 8 | 1 | 1.000803 | 4,520,844 | 531,187 | 599,671 | 1.128926 | 0.998484769 | 7.882848 | 1,625 |
+| `ttas` | 8 | 2 | 1.000405 | 5,975,473 | 102,012 | 1,424,647 | 13.965484 | 0.613988012 | 7.840100 | 1,829 |
+| `ttas` | 8 | 3 | 1.000398 | 6,525,633 | 145,874 | 1,560,788 | 10.699563 | 0.623785679 | 7.884974 | 1,444 |
+| `ttas` | 16 | 1 | 1.000453 | 2,037,730 | 70,731 | 236,954 | 3.350073 | 0.890494227 | 7.862986 | 2,427 |
+| `ttas` | 16 | 2 | 1.000717 | 3,238,390 | 28,942 | 584,013 | 20.178737 | 0.649561004 | 7.923552 | 2,180 |
+| `ttas` | 16 | 3 | 1.004354 | 3,420,156 | 33,352 | 920,185 | 27.590100 | 0.383968850 | 7.529296 | 4,305 |
+| `backoff` | 8 | 1 | 1.000329 | 8,439,295 | 694,086 | 1,338,346 | 1.928214 | 0.944470891 | 7.948799 | 804 |
+| `backoff` | 8 | 2 | 1.000308 | 8,618,256 | 933,813 | 1,224,274 | 1.311048 | 0.991443779 | 7.840075 | 1,918 |
+| `backoff` | 8 | 3 | 1.003488 | 8,489,544 | 749,297 | 1,504,603 | 2.008020 | 0.935713070 | 7.912422 | 1,270 |
+| `backoff` | 16 | 1 | 1.000402 | 3,386,133 | 114,602 | 353,066 | 3.080801 | 0.907593671 | 7.372954 | 5,281 |
+| `backoff` | 16 | 2 | 1.000456 | 4,236,613 | 151,054 | 527,389 | 3.491394 | 0.891624031 | 7.868301 | 2,619 |
+| `backoff` | 16 | 3 | 1.005257 | 3,254,776 | 59,350 | 299,400 | 5.044650 | 0.888833479 | 7.925035 | 1,967 |
+| `ticket` | 8 | 1 | 1.000903 | 1,228,368 | 153,039 | 153,754 | 1.004672 | 0.999997316 | 7.881182 | 1,582 |
+| `ticket` | 8 | 2 | 1.002135 | 1,518,449 | 187,984 | 190,607 | 1.013953 | 0.999978971 | 7.859855 | 1,790 |
+| `ticket` | 8 | 3 | 1.003188 | 1,517,525 | 189,134 | 189,862 | 1.003849 | 0.999998378 | 7.793881 | 2,116 |
+| `ticket` | 16 | 1 | 1.029271 | 4,117 | 18 | 566 | 31.444444 | 0.473452672 | 8.095055 | 2,129 |
+| `ticket` | 16 | 2 | 1.020266 | 525 | 23 | 52 | 2.260870 | 0.883821379 | 8.032961 | 2,467 |
+| `ticket` | 16 | 3 | 1.024191 | 15,013 | 22 | 1,860 | 84.545455 | 0.511841711 | 8.089154 | 2,373 |
+| `mutex` | 8 | 1 | 1.000319 | 2,141,337 | 256,159 | 279,061 | 1.089405 | 0.999103489 | 5.289113 | 146,008 |
+| `mutex` | 8 | 2 | 1.000443 | 2,208,807 | 268,361 | 284,616 | 1.060571 | 0.999754506 | 4.857027 | 127,373 |
+| `mutex` | 8 | 3 | 1.000309 | 2,133,438 | 260,208 | 271,377 | 1.042923 | 0.999838595 | 5.245739 | 141,498 |
+| `mutex` | 16 | 1 | 1.000455 | 2,179,968 | 131,054 | 146,571 | 1.118402 | 0.999166054 | 6.776556 | 365,505 |
+| `mutex` | 16 | 2 | 1.000409 | 2,189,672 | 128,706 | 152,796 | 1.187171 | 0.997552919 | 6.713753 | 364,154 |
+| `mutex` | 16 | 3 | 1.000510 | 2,190,655 | 129,500 | 181,019 | 1.397830 | 0.992905976 | 6.686924 | 369,121 |
+
+#### 5.4.2 Median Summary Table (Task 3b)
+
+| Lock | N | Median Time (s) | Median Total Ops | Median Max/Min Ratio | Median Jain's Index ($J$) | Median CPU Time (s) | Median Task-Clock (ms) | Median Context Switches |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `tas` | 8 ($H$) | 1.000465 | 1,819,996 | 1.184353 | 0.994528 | 7.830606 | 7,830.606 | 1,476.0 |
+| `tas` | 16 ($2H$) | 1.001324 | 1,113,986 | 5.328111 | 0.797168 | 7.795009 | 7,795.009 | 2,653.0 |
+| `ttas` | 8 ($H$) | 1.000405 | 5,975,473 | 10.699563 | 0.623786 | 7.882848 | 7,882.848 | 1,625.0 |
+| `ttas` | 16 ($2H$) | 1.000717 | 3,238,390 | 20.178737 | 0.649561 | 7.862986 | 7,862.986 | 2,427.0 |
+| `backoff` | 8 ($H$) | 1.000329 | **8,489,544** | 1.928214 | 0.944471 | 7.912422 | 7,912.422 | 1,270.0 |
+| `backoff` | 16 ($2H$) | 1.000456 | **3,386,133** | 3.491394 | 0.891624 | 7.868301 | 7,868.301 | 2,619.0 |
+| `ticket` | 8 ($H$) | 1.002135 | 1,517,525 | **1.004672** | **0.999997** | 7.859855 | 7,859.855 | 1,790.0 |
+| `ticket` | 16 ($2H$) | 1.024191 | 4,117 | 31.444444 | 0.511842 | 8.089154 | 8,089.154 | 2,373.0 |
+| `mutex` | 8 ($H$) | 1.000319 | 2,141,337 | 1.060571 | 0.999755 | **5.245739** | **5,245.739** | 141,498.0 |
+| `mutex` | 16 ($2H$) | 1.000455 | 2,189,672 | **1.187171** | **0.997553** | **6.713753** | **6,713.753** | 365,505.0 |
+
+---
+
+### 5.5 Spin Hint Comparison (`-DUSE_PAUSE` vs. No Pause on TTAS, `W = 10, F = 0.1`)
+
+#### 5.5.1 Individual Runs
+
+| Variant | N | Run | Wall Time (s) | CPU Time (s) | Context Switches | Status |
+|---|---:|---:|---:|---:|---:|---|
+| `pause` | 8 | 1 | 5.485133 | 41.874429 | 5,669 | PASS |
+| `pause` | 8 | 2 | 5.496044 | 42.089185 | 6,930 | PASS |
+| `pause` | 8 | 3 | 5.631121 | 43.316619 | 4,789 | PASS |
+| `nopause` | 8 | 1 | 5.735552 | 43.545883 | 4,945 | PASS |
+| `nopause` | 8 | 2 | 5.792456 | 44.760731 | 7,666 | PASS |
+| `nopause` | 8 | 3 | 5.788870 | 45.424967 | 3,587 | PASS |
+| `pause` | 16 | 1 | 9.847065 | 77.256277 | 23,354 | PASS |
+| `pause` | 16 | 2 | 9.770633 | 76.305071 | 22,456 | PASS |
+| `pause` | 16 | 3 | 10.017550 | 78.297242 | 23,676 | PASS |
+| `nopause` | 16 | 1 | 10.465509 | 79.537781 | 35,091 | PASS |
+| `nopause` | 16 | 2 | 10.225165 | 79.567770 | 23,739 | PASS |
+| `nopause` | 16 | 3 | 10.520700 | 81.652152 | 26,188 | PASS |
+
+#### 5.5.2 Median Summary Table (TTAS Pause vs. No Pause)
+
+| N | Variant | Median Time (s) | Speedup $S(N)$ | Karp-Flatt $e(N)$ | Median CPU Time (s) | Median Task-Clock (ms) | Median Context Switches |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 8 ($H$) | **With `-DUSE_PAUSE`** | **5.496044** | **3.400935** | **0.193185** | **42.089185** | **42,089.185** | 5,669.0 |
+| 8 ($H$) | Without `-DUSE_PAUSE` | 5.788870 | 3.228901 | 0.211089 | 44.760731 | 44,760.731 | 4,945.0 |
+| 16 ($2H$) | **With `-DUSE_PAUSE`** | **9.847065** | **1.898199** | — | **77.256277** | **77,256.277** | **23,354.0** |
+| 16 ($2H$) | Without `-DUSE_PAUSE` | 10.465509 | 1.786027 | — | 79.567770 | 79,567.770 | 26,188.0 |
+
+---
+
+## 6. Analysis and Discussion
+
+### 6.1 Task 3a — Uncontended Lock Cost and Virtualized Timing Noise
+
+In Task 3a, each lock was executed on a single thread ($N = 1$) at $F = 0.1$ ($W = 10$, 20,000,000 iterations) and compared against the lock-free serial baseline (`18.691686 s`).
+
+- **I saw** that all five locked medians (`17.780 s` to `17.960 s`) finished slightly *faster* than the serial median (`18.692 s`), causing the automated formula `(T_lock - T_serial) / 20,000,000` to output negative raw deltas between `-36.57 ns` and `-45.60 ns` per lock/unlock pair.
+- **I think it is because** the true uncontended cost of a single lock/unlock pair (when the lock cache line remains hot in L1 on a single core and `pthread_mutex_t` stays on its user-space fast path) is only a few nanoseconds (~5–15 ns), which is far smaller than the ~0.8–1.1 second run-to-run variance (~40–55 ns/iteration) caused by host dynamic frequency scaling (Turbo Boost / thermal throttling) and virtualization in WSL2.
+- **I checked this by** inspecting the three individual serial runs: Serial Run 1 (`18.917 s`) and Run 2 (`18.692 s`) were slower than Serial Run 3 (`17.823 s`) by `1.094 s`. When the locked medians are compared against the warm Serial Run 3 (`17.823 s`), the per-operation differences shrink to `+2.46 ns` (`tas`), `+5.72 ns` (`ttas`), `+5.53 ns` (`backoff`), `-2.17 ns` (`ticket`), and `+6.86 ns` (`mutex`). This proves that **one uncontended lock/unlock pair costs only single-digit nanoseconds**—less than 1% of the ~900 ns per-iteration workload at $F = 0.1$.
+
+### 6.2 Effect of `-DUSE_PAUSE` on TTAS
+
+- **I saw** that compiling with `-DUSE_PAUSE` consistently improved TTAS performance at both $N = 8$ (`5.496 s` vs. `5.789 s`, **5.06% faster**) and $N = 16$ (`9.847 s` vs. `10.466 s`, **5.91% faster**). Total accumulated CPU time also dropped (`42.089 s` vs. `44.761 s` at $N = 8$; `77.256 s` vs. `79.568 s` at $N = 16$), Karp-Flatt overhead at $N = 8$ decreased (`e(8) = 0.1932` vs. `0.2111`), and context switches at $N = 16$ dropped by 10.8% (`23,354` vs. `26,188`).
+- **I think it is because** without `PAUSE`, tight spin-read loops aggressively issue speculative loads into the CPU's reorder buffer, triggering costly memory-order machine clears when the lock cache line is written upon unlock, and consuming shared front-end/execution bandwidth on SMT cores (where two hardware threads share each physical core).
+- **I checked this by** inspecting `pause.s` and `nopause.s` (confirming `rep nop` is emitted inside `.L30` only when `-DUSE_PAUSE` is active) and comparing all three repetitions of TTAS with and without `-DUSE_PAUSE`: every single `pause` run was faster than every single `nopause` run at both $N = 8$ and $N = 16$.
+
+### 6.3 Task 3b — Contention, Cache-Line Ownership, and Fairness at $N = H$ (8 Threads)
+
+Running 8 threads in a tight `lock; shared_work(64); unlock;` loop for 1 second with $W = 0$ creates extreme contention and cleanly separates the five locks:
+
+1. **Ticket Lock — Perfect FIFO Fairness, Lowest Spin Throughput (`J = 0.999997`, `max/min = 1.005`, `1.52M` ops):**
+   - **I saw** `ticket` deliver virtually identical counts across all 8 threads (e.g., Run 3: every thread between `189,134` and `189,862` acquisitions), achieving $J = 0.999997$, but completing the fewest total acquisitions (`1,517,525`) among all five locks at $N = 8$.
+   - **I think it is because** strict FIFO ordering forces ownership of the lock and `shared_t S` cache lines to hand off sequentially across all 8 threads/cores on every single acquisition, paying cross-core cache-transfer latency every time instead of letting a core reuse its hot L1 cache lines.
+   - **I checked this by** comparing `ticket` (`1.52M` ops, $J = 1.000$) against `ttas` (`5.98M` ops, $J = 0.624$) and `backoff` (`8.49M` ops, $J = 0.944$).
+
+2. **TTAS — High Throughput, Severe Unfairness (`J = 0.623786`, `max/min = 10.700`, `5.98M` ops):**
+   - **I saw** plain `ttas` achieve `3.28x` higher throughput than `tas` (`5,975,473` vs. `1,819,996` ops), yet exhibit the worst fairness at $N = 8$: in Run 2 and Run 3, four threads captured `1.18M–1.56M` acquisitions each while the other four threads were starved down to `102k–280k` (`max/min = 10.70` median, `13.97` worst).
+   - **I think it is because** a thread that just released the lock already owns `ttas_flag` (and `S`) in Modified/Exclusive state in its local L1 cache. Because `W = 0`, it immediately loops back and executes `xchgl` before remote cores finish observing the invalidation and issuing their own atomic exchange, allowing the same thread (or its SMT sibling) to monopolize the lock for long bursts.
+   - **I checked this by** inspecting the per-thread counts in `thread_counts.csv` and comparing `ttas` against `backoff`.
+
+3. **TTAS + Backoff — Highest Overall Throughput and Strong Fairness (`J = 0.944471`, `max/min = 1.928`, `8.49M` ops):**
+   - **I saw** `backoff` achieve the highest throughput of all five locks (`8,489,544` ops—`4.66x` higher than `tas` and `42%` higher than `ttas`) while simultaneously raising Jain's fairness index from `0.624` (`ttas`) to `0.944` and slashing `max/min` from `10.70` to `1.93`.
+   - **I think it is because** exponential backoff suppresses the release-time thundering herd of simultaneous `xchgl` invalidations, reducing coherence bus saturation while giving staggered waiters a fair window to win the lock.
+   - **I checked this by** comparing median total operations, Jain's index, and `max/min` ratios across all 3 runs of `tas`, `ttas`, and `backoff`.
+
+4. **TAS (`J = 0.994528`, `max/min = 1.184`, `1.82M` ops):**
+   - **I saw** `tas` achieve much lower throughput (`1.82M` ops) than `ttas` (`5.98M`), because continuous `xchgb` writes keep the cache line ping-ponging violently across all cores. Interestingly, two of its three runs were quite fair (`J = 0.995`, `0.998`), though Run 2 still showed substantial skew (`J = 0.686`, `max/min = 5.62`).
+
+5. **`pthread_mutex_t` (`J = 0.999755`, `max/min = 1.061`, `2.14M` ops):**
+   - **I saw** `mutex` achieve near-perfect fairness (`J = 0.9998`, `max/min = 1.061`), faster throughput than both `tas` and `ticket`, and **33% lower CPU consumption** (`5.25 s` vs. `7.83–7.91 s` for all spinlocks), at the cost of `141,498` context switches.
+   - **I think it is because** contended threads sleep in the kernel `futex` wait queue rather than spinning, freeing CPU cycles and allowing the OS scheduler to wake waiters evenly.
+
+### 6.4 Task 3b — Oversubscription Behavior at $N = 2H$ (16 Threads)
+
+Increasing $N$ from 8 to 16 on an 8-hardware-thread processor introduces 2× oversubscription, forcing the OS scheduler to preempt threads continuously:
+
+- **Catastrophic Collapse of Ticket Lock (`1,517,525` ops $\rightarrow$ `4,117` ops; `-99.73%`):**
+  - **I saw** `ticket` throughput collapse by **368×** (down to `4,117` median ops, and only `525` ops in Run 2), while its fairness plummeted from $J = 1.000$ to $J = 0.512$ (`max/min = 31.44` median, `84.55` in Run 3) and its CPU time remained maxed out at `8.089 s` (~`1.96 ms` of CPU time burned per single lock acquisition).
+  - **I think it is because** of **lock-holder / next-ticket preemption**. In a strict FIFO ticket lock, whenever the OS preempts the thread holding the active ticket (or the next ticket in line), all other scheduled threads spin uselessly until that exact thread gets rescheduled. Furthermore, `thread_counts.csv` reveals a striking bimodal pattern in Run 3: exactly **8 threads** (matching $H = 8$) completed `1,825–1,860` operations while the other **8 threads** stopped at exactly `22` operations—meaning those 8 threads were descheduled while *outside* the lock (before drawing a new ticket), letting the 8 scheduled threads cycle the lock exclusively among themselves while they slept.
+  - **I checked this by** inspecting per-thread acquisition counts in `thread_counts.csv` alongside `CPU time` (`8.089 s` across 8 logical CPUs) and `Wall time` (`1.024 s`, slightly over 1.0 s because threads took ~24 ms to drain the stalled ticket queue after `stop = 1`).
+
+- **Degradation of Non-FIFO Spinlocks (`tas`, `ttas`, `backoff`):**
+  - **I saw** throughput drop by ~39–60% when moving from $N = 8$ to $N = 16$ (`tas`: `1.82M → 1.11M`; `ttas`: `5.98M → 3.24M`; `backoff`: `8.49M → 3.39M`), accompanied by worse `max/min` ratios (`tas`: `1.18 → 5.33`; `ttas`: `10.70 → 20.18`; `backoff`: `1.93 → 3.49`) and ~`7.8–7.9 s` of CPU time burned spinning.
+  - **I think it is because** preempting an active lock holder stalls the remaining spinners, yet unlike `ticket`, once the lock is released any currently scheduled thread can grab it without waiting for a specific sleeping thread.
+
+- **Rock-Solid Stability of `pthread_mutex_t` (`2.14M → 2.19M` ops, `J = 0.9976`, `max/min = 1.187`):**
+  - **I saw** `mutex` maintain virtually unchanged throughput (`+2.3%`) and near-perfect fairness (`J = 0.9976`, `max/min = 1.187`) at $N = 16$, while consuming less CPU time (`6.71 s`) than every spinlock (`7.80–8.09 s`) and recording `365,505` context switches.
+  - **I think it is because** kernel blocking (`futex_wait`) prevents oversubscribed waiters from competing for CPU time slices against the thread currently inside the critical section.
+
+---
+
+## 7. Hypothesis-Based Experimental Interpretation (I Saw / Because / Checked By)
+
+| Result I saw | My explanation | Test that would confirm or refute it | What I measured |
+|---|---|---|---|
+| All five locks at $N = 1$ had median times (`17.78–17.96 s`) slightly below the serial median (`18.69 s`). | True uncontended lock cost (~single-digit ns) is masked by WSL2 run-to-run timing jitter (~1 s). | Inspect the spread of the 3 individual serial runs and compare locked medians against the warm serial run. | Serial runs spanned `17.82–18.92 s` (`1.09 s` = `54.7 ns/op` jitter); vs. warm Run 3, locks differed by `-2.2` to `+6.9 ns/op`. |
+| `-DUSE_PAUSE` sped up TTAS at $N = 8$ (`5.50 s` vs. `5.79 s`) and $N = 16$ (`9.85 s` vs. `10.47 s`). | `_mm_pause()` prevents speculative pipeline flushes on unlock and yields SMT core resources while spinning. | Inspect `pause.s` vs. `nopause.s` and compare TTAS wall-clock time, CPU time, and $e(8)$ across 3 reps. | `rep nop` appeared only in `pause.s`; `-DUSE_PAUSE` cut wall time by 5.1%–5.9%, CPU time by `2.3–2.7 s`, and $e(8)$ from `0.211` to `0.193`. |
+| At $N = 8$, `ttas` had poor fairness (`J = 0.624`, `max/min = 10.70`), while `backoff` had `J = 0.944` and 42% higher ops (`8.49M` vs. `5.98M`). | Unthrottled TTAS lets the releasing core immediately re-acquire its hot L1 cache line; backoff staggers retries and cuts coherence storms. | Compare `J`, `max/min`, and total ops between `ttas` and `backoff` in Task 3b. | Backoff improved `J` (`0.624 → 0.944`), cut `max/min` (`10.70 → 1.93`), and boosted total ops (`5.98M → 8.49M`). |
+| `ticket` achieved $J = 1.000$ at $N = 8$ (`1.52M` ops) but collapsed to `4,117` ops (`J = 0.512`) at $N = 16$. | Strict FIFO spinning stalls all threads whenever the active or next-ticket holder is preempted under 2× oversubscription. | Compare `ticket` ops, `J`, CPU time, and per-thread counts at $N = 8$ vs. $N = 16$. | Ops dropped `99.73%` (`1.52M → 4,117`), `max/min` rose (`1.005 → 31.44`), and CPU stayed pegged at `8.09 s`. |
+| `mutex` stayed stable from $N = 8$ to $N = 16$ (`2.14M → 2.19M` ops, $J = 0.998$) with lower CPU (`6.71 s`) than spinlocks (`~7.8–8.1 s`). | `pthread_mutex_t` sleeps contended threads via Linux `futex`, freeing CPU cores for the lock holder. | Compare `context_switches` and `CPU time` of `mutex` vs. spinlocks at $N = 8$ and $N = 16$. | `mutex` logged `141.5k` / `365.5k` switches and `5.25 s` / `6.71 s` CPU vs. `1.3k–2.7k` switches and `7.80–8.09 s` CPU for spinlocks. |
+
+---
+
+## 8. Additional Assembly Analysis (`pause.s` vs. `nopause.s`)
+
+To verify that GCC `-O2` preserved both the benchmark workload and the intended atomic/spin-hint instructions, the compiler-generated assembly (`results/task3/pause.s` and `results/task3/nopause.s`) was inspected.
+
+### 8.1 Preservation of `private_work` Hash Loop
+
+Both assembly files preserved the 64-bit FNV-1a hash prime constant at line 46:
+
+    46: movabsq $1099511628211, %rdi
+
+This confirms that the private workload was not eliminated by `-O2`.
+
+### 8.2 Lock Fast Paths and Spin Loops in `pause.s` (`-DUSE_PAUSE`)
+
+1. **TAS (`take_lock` `.L47` / `release_lock` `.L67`):**
+
+       .L47:
+           movl    $1, %edx
+           jmp     .L28
+       .L29:
+           rep nop                      # _mm_pause() spin hint
+       .L28:
+           movl    %edx, %eax
+           xchgb   tas_flag(%rip), %al  # atomic test-and-set (implicit LOCK)
+           testb   %al, %al
+           jne     .L29
+           ret
+
+       .L67:
+           movb    $0, tas_flag(%rip)   # plain store suffices for x86 TSO release
+           ret
+
+   Every failed iteration executes `xchgb` against memory (which carries an implicit bus/cache lock on x86) followed by `rep nop`. On release, a plain `movb $0` is sufficient because x86-64's Total Store Order (TSO) hardware memory model inherently prevents earlier loads and stores from reordering past a later store (`release` semantics).
+
+2. **TTAS (`take_lock` `.L48` / `release_lock` `.L66`):**
+
+       .L48:
+           movl    $1, %edx
+       .L27:
+           movl    ttas_flag(%rip), %eax   # relaxed plain read (stays in Shared state)
+           cmpl    $1, %eax
+           je      .L30
+           movl    %edx, %eax
+           xchgl   ttas_flag(%rip), %eax   # atomic acquire exchange
+           testl   %eax, %eax
+           je      .L59
+       .L30:
+           rep nop
+           jmp     .L27
+
+   This confirms the two-level structure: spinning executes ordinary `movl` loads with `rep nop`, and `xchgl` is only attempted when `ttas_flag != 1`.
+
+3. **TTAS + Exponential Backoff (`take_lock` `.L37`):**
+
+       .L37:
+           movl    $16, %edx               # initial delay = 16
+           movl    $1, %ecx
+       .L26:
+           movl    backoff_flag(%rip), %eax
+           cmpl    $1, %eax
+           je      .L32
+       .L58:
+           movl    %ecx, %eax
+           xchgl   backoff_flag(%rip), %eax
+           testl   %eax, %eax
+           je      .L56
+           xorl    %eax, %eax
+       .L33:                               # backoff delay loop (delay * PAUSE)
+           rep nop
+           addl    $1, %eax
+           cmpl    %eax, %edx
+           jne     .L33
+           leal    (%rdx,%rdx), %eax       # delay * 2
+           cmpl    $1024, %edx
+           cmovl   %eax, %edx              # cap delay at 1024
+
+   This directly confirms that the exponential backoff loop (16 → 32 → ... → 1024 `rep nop` iterations) was compiled intact in `task3_pause`.
+
+4. **Ticket Lock (`take_lock` `.L25` / `release_lock` `.L64`):**
+
+       .L25:
+           movl    $1, %edx
+           lock xaddl %edx, next_ticket(%rip)  # atomic fetch_add returns old ticket in %edx
+           jmp     .L35
+       .L36:
+           rep nop
+       .L35:
+           movl    now_serving(%rip), %eax     # acquire load on x86 TSO
+           cmpl    %edx, %eax
+           jne     .L36
+           ret
+
+       .L64:
+           lock addl $1, now_serving(%rip)     # atomic release increment
+           ret
+
+   `lock xaddl` atomically claims a unique ticket, and the thread spins on plain loads of `now_serving` with `rep nop` until its turn arrives.
+
+5. **`pthread_mutex_t` (`.L23` / `.L62`):**
+   Directly invokes `call pthread_mutex_lock@PLT` and `call pthread_mutex_unlock@PLT`, branching to `abort@PLT` only on non-zero error codes.
+
+### 8.3 Important Compiler Optimization Finding in `nopause.s`
+
+Comparing `nopause.s` against `pause.s` confirmed two critical facts:
+
+1. In `nopause.s`, all `rep nop` instructions were removed from TAS (`.L28`), TTAS (`.L29`), and Ticket (`.L32`), verifying that the TTAS `nopause` comparison genuinely tested spin-waiting without `PAUSE`.
+2. In `nopause.s`, because `SPIN_HINT()` expanded to `((void)0)`, the backoff delay loop `for (int j = 0; j < delay; j++) ((void)0);` had no observable side effects, so GCC `-O2` **eliminated the entire backoff loop and delay doubling logic** in `.L43`/`.L31`, compiling `BACKOFF` into identical machine code as plain `TTAS`. Because `BACKOFF` was exclusively benchmarked with `-DUSE_PAUSE` (where `_mm_pause()` acts as a compiler optimization barrier and preserved the full delay loop in `pause.s`), all reported `BACKOFF` measurements are valid; however, this assembly inspection demonstrates why `-O2` requires a compiler barrier or hardware hint inside any pure-C spin-delay loop.
+
+---
+
+## 9. Experimental Automation, CSV Format, and Saved Evidence
+
+All Task 3 runs were automated via `./run_task3.sh` (using `set -euo pipefail` and `LC_ALL=C`). Standard output was captured via `tee` into `results/task3/full_terminal.log`, and structured datasets were saved in the required format:
+
+- Standard CSV prefix: `lock,N,F,run,time_s,ops_min,ops_max,ok` (extended in `runs.csv` with experiment tag, pause mode, exact verification totals, CPU time, context switches, `max_min`, and `jain`).
+- Saved artifacts inside `results/task3/`:
+  - `task3.c`, `benchmark.h`, `run_task3.sh`, `plots_task3.py` (exact code snapshots)
+  - `lscpu.txt`, `lscpu_e.txt`, `gcc_version.txt`, `system.txt`, `affinity.txt`, `governor.txt`, `perf_status.txt`, `settings.txt`
+  - `build_pause.txt`, `build_nopause.txt`, `pause.s`, `nopause.s`, `assembly_analysis.txt`
+  - `runs.csv`, `thread_counts.csv`, `summary.csv`, `full_terminal.log`
+  - 60 individual run logs (`*.txt`)
+  - 7 plots in `results/task3/plots/`: `01_uncontended_cost.png` through `07_pause_context_switches.png`
+
+---
+
+## 10. Experimental Limitations
+
+1. **Virtualized Environment (Docker/WSL2):** Host scheduling, virtualization overhead, and unavailable CPU frequency governor controls introduced ~0.8–1.1 s of run-to-run timing variability on 18-second runs, obscuring single-digit-nanosecond uncontended lock overhead in Task 3a.
+2. **Unavailable `perf` Hardware Counters:** Because `perf` counters (`cycles`, `instructions`, `cache-misses`) were unsupported on the WSL2 kernel, `getrusage(RUSAGE_SELF)` was used as the fallback for `task-clock` (accumulated CPU time) and `context-switches`. Direct L1/L3 cache-miss counts were therefore not measured; cache-coherence explanations are supported instead by throughput, CPU time, fairness skew, and assembly inspection.
+3. **Lock-Variable Placement in `task3.c`:** Lock variables in `task3.c` were declared sequentially without 64-byte padding, though only one lock was active per run; `shared_t S` remained unpadded per the benchmark specification.
+
+---
+
+## 11. Final Conclusion
+
+Task 3 successfully implemented, verified (60/60 exact correctness passes), and characterized all five N-thread synchronization primitives:
+
+- **Memory Ordering:** `memory_order_acquire` on lock acquisition and `memory_order_release` on release (with `memory_order_relaxed` spin polling) proved both theoretically sufficient and experimentally race-free across 60 high-stress runs.
+- **Spin Hint (`-DUSE_PAUSE`):** Adding `_mm_pause()` reduced TTAS wall-clock time by **5.06%** at $N = H$ (`5.496 s` vs. `5.789 s`) and **5.91%** at $N = 2H$ (`9.847 s` vs. `10.466 s`), while reducing wasted CPU time and preserving the exponential backoff delay loop under `-O2`.
+- **Uncontended Cost (Task 3a):** Single-thread lock/unlock cost is on the order of single-digit nanoseconds (~2–7 ns relative to the warm serial run), negligible relative to the ~900 ns per-iteration workload at $F = 0.1$ and smaller than WSL2 timing jitter.
+- **Fairness vs. Throughput (Task 3b):** No single lock dominates every metric across all regimes:
+  - At $N = H$ (8 threads), **TTAS + Backoff** delivered the highest throughput (`8.49M` ops/s) with strong fairness (`J = 0.944`), whereas **Ticket Lock** achieved near-perfect FIFO fairness (`J = 0.999997`, `max/min = 1.005`) at low throughput (`1.52M` ops/s), and **TTAS** suffered severe cache-locality unfairness (`J = 0.624`, `max/min = 10.70`).
+  - Under 2× oversubscription ($N = 2H = 16$), **Ticket Lock** collapsed catastrophically (`-99.73%` throughput, `J = 0.512`) due to lock-holder/next-ticket preemption, non-FIFO spinlocks lost ~39–60% throughput while saturating all 8 hardware threads, and **`pthread_mutex_t`** remained completely stable (`2.19M` ops/s, `J = 0.9976`, `max/min = 1.187`) by sleeping contended threads via kernel context switches.
+
+============================================================
+END OF TASK 3
+============================================================
+
+
+
+============================
+task 4 ! 
+# Task 4 — Amdahl Sweep: Strong Scaling, Lock Contention, and Oversubscription
+
+## 1. Objective
+
+The objective of Task 4 was to evaluate the strong-scaling behavior of five synchronization mechanisms—**TAS**, **TTAS**, **TTAS + Exponential Backoff**, **Ticket Lock**, and **`pthread_mutex_t`**—under two calibrated serial fractions (F = 0.5 and F = 0.1) across thread counts from N = 1 up to oversubscription (N = 2H).
+
+Specifically, this task measures how closely each lock approaches the theoretical Amdahl's Law bound:
+
+    S_max(N) = 1 / (F + (1 - F) / N)   (capped at S_max(H) for N > H)
+
+and quantifies synchronization overhead using the **Karp-Flatt metric** (defined strictly for 2 <= N <= H):
+
+    e(N) = (1 / S(N) - 1 / N) / (1 - 1 / N)
+
+where a flat e(N) indicates that true serial work limits scaling, while a rising e(N) indicates that lock overhead (contention, cache-line bouncing, or OS scheduling) is growing with N.
+
+---
+
+## 2. Pre-Experiment Predictions (Committed Before Running Task 4)
+
+Before running the sweep, the following predictions were written and committed to version control:
+
+* **TAS:** Expected lowest speedup and steeply rising e(N) due to repeated atomic writes causing continuous cache-line invalidation storms across cores.
+* **TTAS:** Expected better speedup and slower e(N) growth than TAS because waiting threads spin on local read-only cache lines until lock release, though still hurt by thundering-herd contention at release.
+* **TTAS + Exponential Backoff:** Expected the highest speedup and flattest e(N) among spinlocks under high contention (N = 4, 8) by staggering retries and reducing coherence storms.
+* **Ticket Lock:** Expected strong FIFO fairness up to N = H, competitive performance at low N, rising e(N) near N = H, and severe collapse/timeouts at N = 2H due to lock-holder/next-in-line preemption.
+* **pthread_mutex_t:** Expected higher overhead at low N (1, 2), but superior stability and performance at N = 2H (16) by sleeping contended threads via the kernel (futex), trading higher context switches for lower wasted CPU time.
+
+---
+
+## 3. Experimental Setup and Hardware Environment
+
+| Parameter | Value |
+|---|---|
+| Processor | Intel(R) Core(TM) i7-7700HQ @ 2.80 GHz |
+| Architecture | x86_64 (Little Endian) |
+| Physical Cores / Logical Threads (H) | 4 physical cores, 2 SMT threads/core -> H = 8 |
+| Oversubscribed Thread Count (2H) | N = 16 |
+| Caches | L1d: 128 KiB (4x32 KiB), L1i: 128 KiB (4x32 KiB), L2: 1 MiB (4x256 KiB), L3: 6 MiB shared |
+| Environment | Linux container on Microsoft WSL2 (virtualized) |
+| Compiler & Flags | GCC 11.4.0, `-std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE` |
+| Total Workload (TOTAL_ITERS) | 20,000,000 records (strong scaling) |
+| Critical Section Size (C) | 64 histogram updates + `total++` + `max_score` update |
+| Workloads Tested | F = 0.5 (W = 1) and F = 0.1 (W = 10) |
+| Thread Counts Tested (N) | 1, 2, 4, 8 (H), 16 (2H) |
+| Repetitions per Configuration | 3 (median reported) |
+| Parallel Timeout Limit | 60 seconds (`SIGALRM` -> exit 124 -> `timeout` in CSV) |
+| Performance Counters | `perf` unavailable in WSL2; `getrusage(RUSAGE_THREAD)` fallback used for CPU time (`task-clock`) and context switches |
+| CPU Frequency Governor | Unavailable in WSL2 sysfs |
+
+---
+
+## 4. Complete Explanation of Code Architecture and Functions
+
+The Task 4 experimental pipeline consists of three coordinated files: `task4.c` (the C benchmark binary), `run_task4.sh` (the automation runner), and `plots_task4.py` (the analysis and visualization script). All source files, raw logs, CSVs, and plots are archived inside `results/task4/`.
+
+### 4.1 `task4.c` — Benchmark Implementation & Function Breakdown
+
+1. **Feature Macro & Headers (`#define _GNU_SOURCE`)**
+   * Defining `_GNU_SOURCE` enables Linux's `RUSAGE_THREAD` constant for `getrusage()`, allowing each worker thread to measure its own CPU time and context switches independently of the main thread.
+   * Imports `benchmark.h`, which provides the unmodified `shared_t`, `splitmix64()`, `private_work()`, and `shared_work()` functions.
+
+2. **Spin Hint Macro (`SPIN_HINT()`)**
+   * Compiled with `-DUSE_PAUSE`, `SPIN_HINT()` expands to `_mm_pause()` (the x86 `PAUSE` instruction).
+   * `PAUSE` informs the CPU pipeline that the thread is in a spin-wait loop, reducing memory-order pipeline flushes on lock exit and yielding shared core execution resources to the SMT sibling thread.
+
+3. **Cache-Line Isolated Lock State (`_Alignas(64)`)**
+   * All lock variables (`tas_flag`, `ttas_flag`, `backoff_flag`, `next_ticket`, `now_serving`, `mutex`) and the shared benchmark table `S` are aligned to 64-byte boundaries using `_Alignas(64)`.
+   * This prevents false sharing between the lock variable and `S` (so spinning on a lock does not invalidate the cache lines of `S->hist`), while keeping `shared_t S` itself completely unpadded as required by the benchmark rules.
+   * `next_ticket` and `now_serving` use 64-bit `_Atomic uint64_t` counters to eliminate wraparound risk.
+
+4. **`take_lock()` and `release_lock()`**
+   * **TAS (`case TAS`):** Loops on `atomic_flag_test_and_set_explicit(&tas_flag, memory_order_acquire)` with `SPIN_HINT()`. Releases with `atomic_flag_clear_explicit(&tas_flag, memory_order_release)`.
+   * **TTAS (`case TTAS`):** Spins on a read-only `atomic_load_explicit(&ttas_flag, memory_order_relaxed) == 1` loop (keeping the cache line in Shared state across cores), then attempts `atomic_exchange_explicit(&ttas_flag, 1, memory_order_acquire) == 0`. Releases with `atomic_store_explicit(..., 0, memory_order_release)`.
+   * **TTAS + Backoff (`case BACKOFF`):** Identical to TTAS, except after a failed `atomic_exchange_explicit`, the thread executes `delay` iterations of `SPIN_HINT()`, starting at `delay = 16` and doubling (`delay *= 2`) up to a maximum of `1024`.
+   * **Ticket (`case TICKET`):** Atomically fetches a unique ticket via `atomic_fetch_add_explicit(&next_ticket, 1, memory_order_relaxed)` and spins until `atomic_load_explicit(&now_serving, memory_order_acquire) == my_ticket`. Releases with `atomic_fetch_add_explicit(&now_serving, 1, memory_order_release)`.
+   * **Mutex (`case MUTEX`):** Wraps `pthread_mutex_lock(&mutex)` and `pthread_mutex_unlock(&mutex)`, aborting on unexpected pthread errors.
+   * **Memory Ordering Justification:** `acquire` on lock entry and `release` on lock exit establish a synchronizes-with / happens-before edge between the previous lock holder and the next acquirer, guaranteeing that all critical-section writes are visible before the next thread enters without paying for global `memory_order_seq_cst` fences.
+
+5. **Timing and Barrier Helpers (`now_seconds()`, `usage_seconds()`, `wait_barrier()`)**
+   * `now_seconds()` reads `CLOCK_MONOTONIC` and converts seconds + nanoseconds to `double`.
+   * `usage_seconds()` sums `ru_utime` (user CPU time) and `ru_stime` (system/kernel CPU time) from `struct rusage`.
+   * `wait_barrier()` synchronizes all N worker threads and the main thread on `pthread_barrier_t` and validates the return status (`0` or `PTHREAD_BARRIER_SERIAL_THREAD`).
+
+6. **Worker Thread Routine (`worker()`)**
+   * Each thread receives its `worker_t` struct (`id`, `ops`, `end_time`, `cpu_s`, `switches`, `usage_ok`).
+   * Calls `wait_barrier()` so all threads are created and ready before timing begins, then waits on the atomic `go` flag (`memory_order_acquire`) released by `main()` immediately after recording `start_time`.
+   * Captures `getrusage(RUSAGE_THREAD, &before)`.
+   * Executes strong-scaling cyclic partitioning: `for (uint64_t i = w->id; i < iterations; i += N)`, running `private_work(i, W)` outside the lock and `shared_work(&S, h, C)` inside `take_lock()` / `release_lock()`.
+   * Immediately records `w->end_time = now_seconds()` upon loop completion (excluding `pthread_join` teardown from wall-clock time) and computes per-thread CPU time and voluntary + involuntary context switches via `getrusage(RUSAGE_THREAD, &after)`.
+
+7. **Timeout Enforcement (`timeout_handler()`)**
+   * Registered for `SIGALRM` with `alarm(60)` spanning only the timed parallel region.
+   * If a run exceeds 60 seconds, it writes `PARALLEL_TIMEOUT\n` via async-signal-safe `write()` and terminates immediately with `_exit(124)`.
+
+8. **Fast Exact Correctness Reference (`save_reference()` / `load_reference()`)**
+   * In `makeref` mode, `task4.c` executes the 20M-iteration serial loop once per W and writes `total`, `max_score`, and all 64 `hist` buckets to `ref_W1.txt` and `ref_W10.txt`.
+   * Every parallel run loads the corresponding reference file in <1 ms and verifies all 64 histogram buckets, `S.total`, `S.max_score`, and per-thread operation counts. Any mismatch sets `ok = 0`.
+
+9. **Main Entry Point (`main()`)**
+   * Parses CLI arguments (`mode lock N W run iterations [ref_file]`).
+   * Runs either `makeref`, `serial` (single-threaded, lock-free baseline), or `fixed` (parallel locked benchmark).
+   * For parallel runs, computes elapsed wall-clock time as `max(workers[t].end_time - start_time)`, aggregates worker CPU time and context switches, checks correctness, and emits machine-readable `CSV,...` (matching `lock,N,F,run,time_s,ops_min,ops_max,ok`) and `METRICS,...` lines.
+
+---
+
+### 4.2 `run_task4.sh` — Experiment Automation Script
+
+* **Modes:** Supports `./run_task4.sh test` (200,000 iterations, 1 rep, for fast validation) and `./run_task4.sh main` (20,000,000 iterations, 3 reps, default).
+* **Environment Logging:** Captures `lscpu`, `lscpu -e`, `gcc --version`, `uname -a`, `taskset -pc $$`, CPU governor status, and `perf` probe results into `results/task4/`, and copies all source scripts for reproducibility.
+* **Thread List Generation:** Dynamically computes `H=$(nproc)` (8) and `H2=$((2 * H))` (16), building the sorted unique list `1 2 4 8 16`.
+* **Execution Flow (`run_case()`):**
+  1. Compiles `task4.c` with `-O2 -pthread -DUSE_PAUSE`.
+  2. Generates `ref_W1.txt` and `ref_W10.txt`.
+  3. Runs 3 serial baselines for F = 0.5 and 3 for F = 0.1.
+  4. Sweeps all 5 locks x 5 thread counts x 2 workloads x 3 repetitions (150 parallel runs).
+  5. Wraps each run with `timeout --kill-after=5s 90s` as a safety net around the 60-second internal `alarm(60)`. On exit code `124`/`142` or `PARALLEL_TIMEOUT`, logs `timeout` and `ok = 0` into `runs.csv` without aborting the sweep.
+  6. Automatically invokes `python3 plots_task4.py "$OUT"`.
+
+---
+
+### 4.3 `plots_task4.py` — Analysis & Plotting Script
+
+* Reads `settings.txt` and `runs.csv`, filtering only valid passing runs (`ok == "1"`) when computing medians (`get_median()`).
+* Computes `S(N) = T_serial / T_lock(N)` using the median serial baseline for each F (never dividing by N = 1 locked time).
+* Computes the Amdahl bound `S_max(min(N, H))` so the theoretical ceiling flattens at N = H = 8 for oversubscribed runs (N = 16).
+* Computes Karp-Flatt `e(N)` strictly for `2 <= N <= H` and converts median worker CPU time (seconds) to `task-clock` (milliseconds).
+* Exports `summary.csv`, prints and saves the required N = H Markdown tables to `table_N_H.txt`, and renders four 300 DPI plots:
+  * `speedup_F0.5.png` and `speedup_F0.1.png` (all 5 locks + Amdahl bound + S = 1 serial line)
+  * `karp_flatt_F0.5.png` and `karp_flatt_F0.1.png` (all 5 locks + target F reference line)
+
+---
+
+## 5. Experimental Results
+
+All 156 total runs (6 serial baselines + 150 parallel runs) completed according to protocol: **144/144 completed parallel runs passed exact bucket-by-bucket correctness (`Mismatch: 0`, `ok = 1`)**, and **6/6 runs of `ticket` at N = 16 hit the 60-second timeout**.
+
+### 5.1 Serial Baselines (N = 1, Lock-Free)
+
+| Target F | W | C | Run 1 (s) | Run 2 (s) | Run 3 (s) | Median T_serial (s) | Median CPU (s) | Median CtxSw | Status |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 0.5 | 1 | 64 | 3.448255 | 3.412658 | 3.468070 | **3.448255** | 3.447962 | 4 | 3/3 PASS |
+| 0.1 | 10 | 64 | 18.671977 | 18.315028 | 17.930955 | **18.315028** | 18.312872 | 40 | 3/3 PASS |
+
+Both serial baselines comfortably exceed the 2-second minimum runtime requirement.
+
+---
+
+### 5.2 Required Summary Tables at N = H = 8
+
+#### Table 4.1: Results at N = H = 8 for F = 0.5 (S_max(8) = 1.778)
+
+| Lock | Median Time (s) | Speedup S(8) | Karp-Flatt e(8) | Context Switches | Task-Clock (ms) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| `tas` | 7.0512 | 0.489 | 2.1941 | 10,592.0 | 52,838.9 | 3/3 PASS |
+| `ttas` | 5.1498 | 0.670 | 1.5639 | 7,352.0 | 40,280.2 | 3/3 PASS |
+| **`backoff`** | **2.4205** | **1.425** | **0.6594** | **2,289.0** | **16,230.7** | **3/3 PASS** |
+| `ticket` | 12.8754 | 0.268 | 4.1245 | 13,960.0 | 101,521.3 | 3/3 PASS |
+| `mutex` | 10.7764 | 0.320 | 3.4288 | 1,422,323.0 | 57,351.9 | 3/3 PASS |
+
+#### Table 4.2: Results at N = H = 8 for F = 0.1 (S_max(8) = 4.706)
+
+| Lock | Median Time (s) | Speedup S(8) | Karp-Flatt e(8) | Context Switches | Task-Clock (ms) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| `tas` | 6.9253 | 2.645 | 0.2893 | 8,314.0 | 53,921.8 | 3/3 PASS |
+| `ttas` | 5.4480 | 3.362 | 0.1971 | 5,158.0 | 41,131.5 | 3/3 PASS |
+| **`backoff`** | **5.2118** | **3.514** | **0.1824** | **5,805.0** | **38,502.4** | **3/3 PASS** |
+| `ticket` | 10.2115 | 1.794 | 0.4943 | 11,846.0 | 79,845.5 | 3/3 PASS |
+| `mutex` | 12.5410 | 1.460 | 0.6397 | 1,273,670.0 | 72,304.3 | 3/3 PASS |
+
+---
+
+### 5.3 Full Scaling Results Across All Thread Counts (N in {1, 2, 4, 8, 16})
+
+#### Table 4.3: Full Sweep Medians for F = 0.5 (T_serial = 3.4483 s)
+
+| Lock | N | Median Time (s) | Speedup S(N) | Amdahl S_max | Karp-Flatt e(N) | Task-Clock (ms) | Context Switches |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `tas` | 1 | 3.4412 | 1.002 | 1.000 | — | 3,440.5 | 8 |
+| `tas` | 2 | 3.6532 | 0.944 | 1.333 | 1.1189 | 7,300.2 | 10 |
+| `tas` | 4 | 5.5628 | 0.620 | 1.600 | 1.8176 | 22,103.1 | 48 |
+| `tas` | 8 | 7.0512 | 0.489 | 1.778 | 2.1941 | 52,838.9 | 10,592 |
+| `tas` | 16 | 13.9664 | 0.247 | 1.778 | — | 109,009.4 | 32,843 |
+| `ttas` | 1 | 3.4392 | 1.003 | 1.000 | — | 3,435.4 | 5 |
+| `ttas` | 2 | 4.1278 | 0.835 | 1.333 | 1.3941 | 8,239.1 | 10 |
+| `ttas` | 4 | 3.8036 | 0.907 | 1.600 | 1.1374 | 14,723.4 | 12 |
+| `ttas` | 8 | 5.1498 | 0.670 | 1.778 | 1.5639 | 40,280.2 | 7,352 |
+| `ttas` | 16 | 9.5728 | 0.360 | 1.778 | — | 74,862.8 | 24,505 |
+| `backoff` | 1 | 3.4326 | 1.005 | 1.000 | — | 3,428.9 | 8 |
+| `backoff` | 2 | 3.4856 | 0.989 | 1.333 | 1.0216 | 6,638.0 | 6 |
+| `backoff` | 4 | 2.4983 | 1.380 | 1.600 | 0.6326 | 9,052.2 | 34 |
+| `backoff` | 8 | 2.4205 | 1.425 | 1.778 | 0.6594 | 16,230.7 | 2,289 |
+| `backoff` | 16 | 3.8471 | 0.896 | 1.778 | — | 29,293.9 | 8,939 |
+| `ticket` | 1 | 3.5551 | 0.970 | 1.000 | — | 3,553.7 | 9 |
+| `ticket` | 2 | 3.9379 | 0.876 | 1.333 | 1.2840 | 7,866.9 | 9 |
+| `ticket` | 4 | 4.9040 | 0.703 | 1.600 | 1.5629 | 19,600.6 | 19 |
+| `ticket` | 8 | 12.8754 | 0.268 | 1.778 | 4.1245 | 101,521.3 | 13,960 |
+| `ticket` | 16 | TIMEOUT | NA | 1.778 | — | NA | NA |
+| `mutex` | 1 | 3.5095 | 0.983 | 1.000 | — | 3,507.9 | 6 |
+| `mutex` | 2 | 8.9343 | 0.386 | 1.333 | 4.1819 | 17,579.3 | 5,398 |
+| `mutex` | 4 | 8.0406 | 0.429 | 1.600 | 2.7757 | 26,600.8 | 442,407 |
+| `mutex` | 8 | 10.7764 | 0.320 | 1.778 | 3.4288 | 57,351.9 | 1,422,323 |
+| `mutex` | 16 | 10.9344 | 0.315 | 1.778 | — | 74,988.7 | 3,944,390 |
+
+#### Table 4.4: Full Sweep Medians for F = 0.1 (T_serial = 18.3150 s)
+
+| Lock | N | Median Time (s) | Speedup S(N) | Amdahl S_max | Karp-Flatt e(N) | Task-Clock (ms) | Context Switches |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `tas` | 1 | 17.7687 | 1.031 | 1.000 | — | 17,766.3 | 32 |
+| `tas` | 2 | 9.6856 | 1.891 | 1.818 | 0.0577 | 19,350.6 | 22 |
+| `tas` | 4 | 5.1056 | 3.587 | 3.077 | 0.0384 | 20,389.3 | 25 |
+| `tas` | 8 | 6.9253 | 2.645 | 4.706 | 0.2893 | 53,921.8 | 8,314 |
+| `tas` | 16 | 13.0300 | 1.406 | 4.706 | — | 101,469.1 | 31,879 |
+| `ttas` | 1 | 17.7263 | 1.033 | 1.000 | — | 17,721.9 | 31 |
+| `ttas` | 2 | 9.6158 | 1.905 | 1.818 | 0.0500 | 19,211.3 | 24 |
+| `ttas` | 4 | 5.0413 | 3.633 | 3.077 | 0.0337 | 20,131.7 | 23 |
+| `ttas` | 8 | 5.4480 | 3.362 | 4.706 | 0.1971 | 41,131.5 | 5,158 |
+| `ttas` | 16 | 9.5216 | 1.924 | 4.706 | — | 73,431.2 | 23,904 |
+| `backoff` | 1 | 17.7473 | 1.032 | 1.000 | — | 17,742.3 | 34 |
+| `backoff` | 2 | 9.6352 | 1.901 | 1.818 | 0.0522 | 19,242.8 | 23 |
+| `backoff` | 4 | 5.0814 | 3.604 | 3.077 | 0.0366 | 20,274.7 | 52 |
+| `backoff` | 8 | 5.2118 | 3.514 | 4.706 | 0.1824 | 38,502.4 | 5,805 |
+| `backoff` | 16 | 8.6207 | 2.125 | 4.706 | — | 66,881.7 | 20,570 |
+| `ticket` | 1 | 17.8698 | 1.025 | 1.000 | — | 17,867.3 | 32 |
+| `ticket` | 2 | 9.8583 | 1.858 | 1.818 | 0.0765 | 19,700.2 | 28 |
+| `ticket` | 4 | 5.3124 | 3.448 | 3.077 | 0.0534 | 21,217.5 | 37 |
+| `ticket` | 8 | 10.2115 | 1.794 | 4.706 | 0.4943 | 79,845.5 | 11,846 |
+| `ticket` | 16 | TIMEOUT | NA | 4.706 | — | NA | NA |
+| `mutex` | 1 | 17.9829 | 1.018 | 1.000 | — | 17,979.4 | 29 |
+| `mutex` | 2 | 10.6244 | 1.724 | 1.818 | 0.1602 | 21,071.5 | 3,856 |
+| `mutex` | 4 | 9.0153 | 2.032 | 3.077 | 0.3230 | 33,635.1 | 155,231 |
+| `mutex` | 8 | 12.5410 | 1.460 | 4.706 | 0.6397 | 72,304.3 | 1,273,670 |
+| `mutex` | 16 | 12.9634 | 1.413 | 4.706 | — | 86,681.1 | 3,216,298 |
+
+---
+
+## 6. Detailed Analysis of Results
+
+### 6.1 Which Lock Is Best for Each F? Is There One Winner?
+
+* **I saw** that **TTAS + Exponential Backoff (`backoff`)** achieved the highest speedup and lowest execution time at high contention (N = 8 and N = 16) for **both** workloads: at F = 0.5, N = 8, `backoff` reached S(8) = 1.425 (2.421 s) and was the only lock faster than the serial baseline (S > 1), while at F = 0.1, N = 8, `backoff` reached S(8) = 3.514 (5.212 s), ahead of `ttas` (3.362), `tas` (2.645), `ticket` (1.794), and `mutex` (1.460). At F = 0.1, N = 4, `ttas` (3.633) and `backoff` (3.604) were essentially tied within 1%.
+* **I think it is because** exponential backoff (16 to 1024 `PAUSE` iterations) desynchronizes contending threads after a failed `atomic_exchange`, preventing the cache-coherence invalidation storms caused by `tas` (continuous writes) and the release-time thundering herd of plain `ttas`.
+* **I checked this by** inspecting `task-clock` and `e(8)` in Tables 4.1 and 4.2: at N = 8, `backoff` recorded both the lowest Karp-Flatt overhead (`e(8) = 0.6594` at F = 0.5, `0.1824` at F = 0.1) and the lowest total CPU consumption (`16.23 s` at F = 0.5, `38.50 s` at F = 0.1) of all five locks. Thus, **for throughput across both F = 0.5 and F = 0.1, `backoff` is the single overall winner** (though `ticket` and `mutex` remain superior if strict fairness is prioritized, as established in Task 3b).
+
+### 6.2 Where Does Each Lock Fall Below the Amdahl Bound, and Why?
+
+* **High Serial Fraction (F = 0.5):**
+  * **I saw** every lock fall below the Amdahl bound (`S_max(2) = 1.333`, `S_max(8) = 1.778`) immediately at N = 2. Four of the five locks (`tas`, `ttas`, `ticket`, `mutex`) dropped below S = 1.0 (slower than serial) for all N >= 2, with `e(8)` exploding to `1.56–4.12`. Only `backoff` kept `e(N)` relatively flat near `0.63–0.66` for N in {4, 8}.
+  * **I think it is because** when half of every iteration is serialized (~88 ns private vs. ~88 ns shared), threads arrive at the lock continuously. Any cross-core cache-line bounce or kernel wakeup overhead immediately exceeds the small amount of parallel private work.
+  * **I checked this by** comparing `karp_flatt_F0.5.png` against the target F = 0.5 line: rising `e(N)` proves lock overhead—not just the serial critical section—dominates execution time.
+
+* **Low Serial Fraction (F = 0.1) and Hardware Connection (4 Physical Cores vs. 8 SMT Threads):**
+  * **I saw** that at N = 2 and N = 4, all four spinlocks achieved `S(4) = 3.45–3.63` (actually slightly above the target-F Amdahl curve `S_max(4) = 3.077`, with `e(4) = 0.034–0.053`), and then **every lock fell sharply below the Amdahl curve between N = 4 and N = 8**, where `S_max(8) = 4.706` while actual speedups decreased (`tas`: 3.59 -> 2.65, `ttas`: 3.63 -> 3.36, `backoff`: 3.60 -> 3.51, `ticket`: 3.45 -> 1.79) and `e(N)` spiked upward.
+  * **I think it is because** of two combined effects: (1) for N <= 4, each thread runs on its own physical core of the 4-core i7-7700HQ and the actual serial fraction in the combined loop is slightly below 0.10 (0.093 in Task 1a calibration plus cache locality of `S`), whereas (2) going from N = 4 to N = 8 activates **SMT siblings** (two hardware threads sharing each core's L1/L2 cache and execution units) while doubling lock contention.
+  * **I checked this by** cross-referencing `lscpu -e` (4 physical cores: CPUs 0/1, 2/3, 4/5, 6/7) with `karp_flatt_F0.1.png` and `task-clock`: moving from N = 4 to N = 8 caused `task-clock` to jump from ~20 s to 38.5–79.8 s and context switches to jump from <60 to 5,158–11,846, confirming that SMT contention and spin-waiting overhead—not Amdahl's serial work—caused the drop.
+  * For `mutex`, performance fell below Amdahl starting at N = 2 (`e(2) = 0.160 -> e(4) = 0.323 -> e(8) = 0.640`) because kernel `futex` sleep/wake overhead (155k switches at N = 4, 1.27M at N = 8) is orders of magnitude larger than the ~88 ns critical section.
+
+### 6.3 What Happens at N = 2H (N = 16)? Spinlocks vs. `pthread_mutex_t`
+
+At N = 16 on an 8-hardware-thread CPU, the system is **2x oversubscribed**, meaning the OS scheduler must continually preempt threads off the CPU to time-slice all 16 threads.
+
+* **Ticket Lock (Total Collapse / Lock-Holder Preemption):**
+  * **I saw** `ticket` hit the 60-second `timeout` on **3/3 runs** for both F = 0.5 and F = 0.1.
+  * **I think it is because** `ticket` enforces strict FIFO order (`now_serving == my_ticket`). If the OS preempts the thread currently holding the lock—or even the thread holding the next ticket in line—all other 15 threads are completely blocked and burn their entire CPU time slices spinning uselessly until that exact thread is rescheduled.
+  * **I checked this by** observing `ticket` degrade from `4.90 s` (N = 4) to `12.88 s` (N = 8, `101.5 s` CPU) and then exceed `60 s` (`PARALLEL_TIMEOUT`) at N = 16.
+
+* **TAS, TTAS, and Backoff (Severe Slowdown + High Wasted CPU):**
+  * **I saw** wall-clock time nearly double from N = 8 to N = 16 across all three non-FIFO spinlocks (`tas`: 7.05 s -> 13.97 s at F = 0.5, 6.93 s -> 13.03 s at F = 0.1; `ttas`: 5.15 s -> 9.57 s at F = 0.5, 5.45 s -> 9.52 s at F = 0.1; `backoff`: 2.42 s -> 3.85 s at F = 0.5, 5.21 s -> 8.62 s at F = 0.1), while `task-clock` climbed to `66.9–109.0 s` (nearly 8x wall-clock time, proving all 8 logical CPUs remained pegged at ~100% utilization).
+  * **I think it is because** when a lock holder is preempted, waiting threads waste cycles spinning; however, unlike `ticket`, once the lock is released, any currently scheduled thread can acquire it immediately without waiting for a specific sleeping thread.
+
+* **`pthread_mutex_t` (Immune to Oversubscription Collapse, High Context Switches):**
+  * **I saw** `mutex` remain virtually **flat** in wall-clock time between N = 8 and N = 16: `10.78 s -> 10.93 s` (+1.5%) at F = 0.5, and `12.54 s -> 12.96 s` (+3.4%) at F = 0.1. Simultaneously, its context switches exploded to **3.94 million** (F = 0.5) and **3.22 million** (F = 0.1), while its `task-clock` (`74.99 s` at F = 0.5, `86.68 s` at F = 0.1) remained lower than `tas` (`109.0 s` / `101.5 s`).
+  * **I think it is because** `pthread_mutex_t` puts blocked threads to sleep in the kernel (`futex_wait`), immediately freeing the CPU core so the lock holder can finish its critical section without being starved by spinning threads.
+
+### 6.4 Evaluation of Pre-Experiment Predictions (Where I Was Wrong)
+
+* **Confirmed Predictions:** `backoff` was indeed the fastest lock at N = 4, 8; `ttas` beat `tas`; `ticket` collapsed with 100% timeouts at N = 16; and `mutex` generated millions of context switches while staying stable under oversubscription.
+* **Where I Was Wrong:** I predicted that **`pthread_mutex_t` would outperform all spinlocks at N = 16**. In fact, while `mutex` beat `ticket` (avoiding timeouts) and beat `tas` at F = 0.5 (`10.93 s` vs. `13.97 s`), **`backoff` (`3.85 s` / `8.62 s`) and `ttas` (`9.57 s` / `9.52 s`) still beat `mutex` in wall-clock time at N = 16**. The reason is that our critical section (C = 64, ~88 ns) is far shorter than a kernel `futex` sleep/wakeup cycle (several microseconds), so paying for 3.2M–3.9M context switches cost more than occasional spin-wait preemption with `PAUSE` and backoff.
+
+---
+
+## 7. Hypothesis Table (Part E.4 Format)
+
+| Result I saw | My explanation | Test that would confirm or refute it | What I measured |
+|---|---|---|---|
+| `backoff` beat all other locks at N = 8 for both F = 0.5 (S = 1.425) and F = 0.1 (S = 3.514). | Exponential backoff staggers retries and cuts cache-line invalidation storms compared to `tas` and `ttas`. | Compare `e(8)` and `task-clock` of `backoff` vs. `ttas` and `tas` at N = 8. | `backoff` had the lowest `e(8)` (0.6594 / 0.1824) and lowest CPU time (16.2 s / 38.5 s) vs. `ttas` (40.3 s / 41.1 s) and `tas` (52.8 s / 53.9 s). |
+| At F = 0.1, all spinlocks scaled well to N = 4 (S = 3.45–3.63) but dropped sharply at N = 8. | Moving from 4 to 8 threads activates SMT siblings on the 4 physical cores while doubling contention. | Inspect `lscpu -e` core topology and track `e(N)` and `task-clock` from N = 4 to N = 8. | `lscpu -e` shows 4 physical cores (8 SMT threads); `e(N)` jumped from 0.03–0.05 at N = 4 to 0.18–0.49 at N = 8, and CPU time doubled–quadrupled. |
+| `ticket` timed out (>60 s) on 3/3 runs at N = 16 for both F = 0.5 and F = 0.1. | Strict FIFO ordering causes convoying when the lock holder or next ticket holder is preempted off-CPU. | Compare `ticket` at N = 8 (no oversubscription) vs. N = 16 (2x oversubscribed). | At N = 8, `ticket` completed (12.88 s / 10.21 s); at N = 16, 6/6 runs hit `PARALLEL_TIMEOUT` (>60 s). |
+| `mutex` stayed flat from N = 8 to N = 16 (10.78 s -> 10.93 s at F = 0.5), unlike spinlocks. | `pthread_mutex_t` blocks contended threads via `futex`, preventing spinners from starving the lock holder. | Compare `context_switches` and wall-clock scaling of `mutex` vs. `tas`/`ttas` at N = 8 vs. N = 16. | `mutex` had 3.94M switches and +1.5% time at N = 16, whereas `tas` had 32.8k switches and +98% wall-clock time (7.05 s -> 13.97 s). |
+
+---
+
+## 8. Limitations and Conclusion
+
+* **Platform Limitations:** Because experiments ran inside Docker/WSL2, `perf` hardware counters (`cycles`, `instructions`, `cache-misses`) and the CPU frequency governor were unavailable. Following the assignment's fallback protocol, per-thread `getrusage(RUSAGE_THREAD)` was used to record `task-clock` (CPU time) and context switches, and minor run-to-run jitter explains why N = 1 locked runs at F = 0.1 (~17.73–17.98 s) were slightly faster than the serial median (18.32 s).
+* **Conclusion:** Task 4 demonstrates both Amdahl's Law and its practical limits under real hardware contention. At F = 0.5, synchronization overhead overwhelms parallelism for every lock except `backoff`. At F = 0.1, spinlocks scale cleanly across all 4 physical cores before SMT contention degrades scaling at N = 8. Under oversubscription (N = 16), strict FIFO spinning (`ticket`) fails catastrophically via lock-holder preemption, non-FIFO spinlocks degrade heavily while burning 100% CPU, and `pthread_mutex_t` trades millions of kernel context switches for rock-solid oversubscription stability.
