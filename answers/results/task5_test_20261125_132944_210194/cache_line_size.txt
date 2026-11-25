@@ -1,0 +1,1 @@
+L1 Data Cache Line Size: 64 bytes

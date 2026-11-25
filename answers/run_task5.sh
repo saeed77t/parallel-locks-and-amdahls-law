@@ -189,14 +189,14 @@ run_5a_case() {
     csv=$(sed -n 's/^CSV5A,//p' "$logfile" || true)
 
     if [ "$status" -eq 0 ] && [ -n "$csv" ]; then
-        echo "$placement,$mask,$csv,ok" >> "$OUT/task5a_runs.csv"
+        echo "$placement,\"$mask\",$csv,ok" >> "$OUT/task5a_runs.csv"
     else
         local result="error"
         if [ "$status" -eq 124 ] || [ "$status" -eq 142 ] || grep -q 'PARALLEL_TIMEOUT' "$logfile"; then
             result="timeout"
         fi
         echo "RESULT: $result (exit=$status)"
-        echo "$placement,$mask,$HANDOFF_LOCK,2,$run,$result,,,,,,,0,$result" >> "$OUT/task5a_runs.csv"
+        echo "$placement,\"$mask\",$HANDOFF_LOCK,2,$run,$result,,,,,,,,0,$result" >> "$OUT/task5a_runs.csv"
     fi
 }
 

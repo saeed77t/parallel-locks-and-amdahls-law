@@ -1,0 +1,14 @@
+### Task 5a — Lock Hand-Off Cost (Lock = ticket, N = 2, W = 0)
+| Placement | `taskset -c` | Cache Path | Median Time (s) | Median Acquisitions | Median ns / Hand-Off | Observed CPUs | Status |
+|---|---|---|---:|---:|---:|---|---|
+| SMT siblings (same core) | `0,1` | L1 / L2 | 1.0001 | 16,133,001 | **62.21** | `1->1;0->0` | 3/3 PASS |
+| Different cores, same socket | `0,2` | L3 | 1.0001 | 14,854,214 | **67.33** | `0->0;2->2` | 3/3 PASS |
+| Unpinned | `unpinned` | OS scheduled | 1.0002 | 15,179,581 | **65.89** | `0->0;2->2` | 3/3 PASS |
+| Different sockets / NUMA | N/A | Inter-socket | N/A | N/A | N/A | Single socket / 1 NUMA node | N/A |
+
+### Task 5b — False Sharing: Packed vs. Padded (Cache Line = 64 B, Iters/Thread = 200,000,000)
+| N | Packed Median Time (s) | Padded Median Time (s) | Packed ns/inc | Padded ns/inc | Speedup (Packed / Padded) | Status |
+|---:|---:|---:|---:|---:|---:|---|
+| 2 | 0.5734 | 0.3514 | 2.87 | 1.76 | **1.63x** | 3/3 & 3/3 PASS |
+| 4 | 0.7774 | 0.3646 | 3.89 | 1.82 | **2.13x** | 3/3 & 3/3 PASS |
+| 8 | 1.6457 | 0.4041 | 8.23 | 2.02 | **4.07x** | 3/3 & 3/3 PASS |

@@ -1,0 +1,4 @@
+placement,mask,lock,N,run,time_s,ops_total,ops_0,ops_1,ns_per_handoff,cpu_s,context_switches,cpu_ids,ok,status
+smt_siblings,"0,1",ticket,2,1,0.250078,4686558,2350744,2335814,53.361,0.497878,3,0->0;1->1,1,ok
+diff_cores,"0,2",ticket,2,1,0.250071,3434918,1719569,1715349,72.803,0.497917,4,0->0;2->2,1,ok
+unpinned,"unpinned",ticket,2,1,0.250236,3716476,1882352,1834124,67.331,0.499280,0,3->3;5->5,1,ok

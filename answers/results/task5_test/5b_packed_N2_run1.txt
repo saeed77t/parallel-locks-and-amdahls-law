@@ -1,0 +1,2 @@
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=20000000 | Run=1 | Time=0.056148 s | ns/inc=2.807 | CPUs=0->0;3->3 | Status=PASS
+CSV5B,packed,2,64,20000000,1,0.056148,2.807,0.109768,2,0->0;3->3,1

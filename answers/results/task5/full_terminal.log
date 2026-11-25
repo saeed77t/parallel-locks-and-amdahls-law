@@ -1,0 +1,265 @@
+===== SYSTEM INFORMATION =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      0    0 0:0:0:0          yes
+  2    0      0    1 1:1:1:0          yes
+  3    0      0    1 1:1:1:0          yes
+  4    0      0    2 2:2:2:0          yes
+  5    0      0    2 2:2:2:0          yes
+  6    0      0    3 3:3:3:0          yes
+  7    0      0    3 3:3:3:0          yes
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+L1 Data Cache Line Size: 64 bytes
+Governor unavailable
+
+===== EXPERIMENT SETTINGS =====
+Mode: main | H: 8 | Repetitions: 3
+Task 5a Lock: ticket | Duration: 1.0s
+Detected Masks -> SMT siblings: 0,1 | Diff cores: 0,2 | Diff socket/NUMA: NA
+Task 5b Threads: 2 4 8  | Iters/thread: 200000000 | Cache line: 64B
+Perf unavailable. Using getrusage fallback.
+
+===== COMPILING TASK 5 (WITH -DUSE_PAUSE) =====
+
+===== RUNNING TASK 5A: LOCK HAND-OFF COST =====
+
+--------------------------------------
+TASK 5A | Placement=smt_siblings | Mask=0,1 | Lock=ticket | Run=1/3
+--------------------------------------
+Task5a | Lock=ticket | Run=1 | Time=1.000087 s | Ops=15478603 (T0=7725728, T1=7752875) | ns/handoff=64.611 | CPUs=1->1;0->0 | Status=PASS
+CSV5A,ticket,2,1,1.000087,15478603,7725728,7752875,64.611,1.999925,2,1->1;0->0,1
+
+--------------------------------------
+TASK 5A | Placement=smt_siblings | Mask=0,1 | Lock=ticket | Run=2/3
+--------------------------------------
+Task5a | Lock=ticket | Run=2 | Time=1.000093 s | Ops=16723911 (T0=8373582, T1=8350329) | ns/handoff=59.800 | CPUs=0->0;1->1 | Status=PASS
+CSV5A,ticket,2,2,1.000093,16723911,8373582,8350329,59.800,1.999880,3,0->0;1->1,1
+
+--------------------------------------
+TASK 5A | Placement=smt_siblings | Mask=0,1 | Lock=ticket | Run=3/3
+--------------------------------------
+Task5a | Lock=ticket | Run=3 | Time=1.003695 s | Ops=16133001 (T0=8221599, T1=7911402) | ns/handoff=62.214 | CPUs=1->0;1->1 | Status=PASS
+CSV5A,ticket,2,3,1.003695,16133001,8221599,7911402,62.214,2.003433,6,1->0;1->1,1
+
+--------------------------------------
+TASK 5A | Placement=diff_cores | Mask=0,2 | Lock=ticket | Run=1/3
+--------------------------------------
+Task5a | Lock=ticket | Run=1 | Time=1.000077 s | Ops=17640374 (T0=8771478, T1=8868896) | ns/handoff=56.693 | CPUs=0->0;2->2 | Status=PASS
+CSV5A,ticket,2,1,1.000077,17640374,8771478,8868896,56.693,1.999657,7,0->0;2->2,1
+
+--------------------------------------
+TASK 5A | Placement=diff_cores | Mask=0,2 | Lock=ticket | Run=2/3
+--------------------------------------
+Task5a | Lock=ticket | Run=2 | Time=1.000073 s | Ops=14854214 (T0=7331372, T1=7522842) | ns/handoff=67.326 | CPUs=2->2;0->0 | Status=PASS
+CSV5A,ticket,2,2,1.000073,14854214,7331372,7522842,67.326,1.999912,3,2->2;0->0,1
+
+--------------------------------------
+TASK 5A | Placement=diff_cores | Mask=0,2 | Lock=ticket | Run=3/3
+--------------------------------------
+Task5a | Lock=ticket | Run=3 | Time=1.000071 s | Ops=13151781 (T0=6550641, T1=6601140) | ns/handoff=76.041 | CPUs=0->0;2->2 | Status=PASS
+CSV5A,ticket,2,3,1.000071,13151781,6550641,6601140,76.041,1.998129,25,0->0;2->2,1
+
+Note: Single socket / single NUMA node detected -> 'diff_socket_numa' is N/A.
+
+--------------------------------------
+TASK 5A | Placement=unpinned | Mask=unpinned | Lock=ticket | Run=1/3
+--------------------------------------
+Task5a | Lock=ticket | Run=1 | Time=1.000223 s | Ops=15179581 (T0=7555741, T1=7623840) | ns/handoff=65.893 | CPUs=0->0;2->2 | Status=PASS
+CSV5A,ticket,2,1,1.000223,15179581,7555741,7623840,65.893,1.997213,5,0->0;2->2,1
+
+--------------------------------------
+TASK 5A | Placement=unpinned | Mask=unpinned | Lock=ticket | Run=2/3
+--------------------------------------
+Task5a | Lock=ticket | Run=2 | Time=1.000094 s | Ops=16890673 (T0=8468325, T1=8422348) | ns/handoff=59.210 | CPUs=2->2;1->1 | Status=PASS
+CSV5A,ticket,2,2,1.000094,16890673,8468325,8422348,59.210,1.995237,3,2->2;1->1,1
+
+--------------------------------------
+TASK 5A | Placement=unpinned | Mask=unpinned | Lock=ticket | Run=3/3
+--------------------------------------
+Task5a | Lock=ticket | Run=3 | Time=1.000211 s | Ops=12881857 (T0=6438415, T1=6443442) | ns/handoff=77.645 | CPUs=1->1;2->2 | Status=PASS
+CSV5A,ticket,2,3,1.000211,12881857,6438415,6443442,77.645,1.995924,6,1->1;2->2,1
+
+===== RUNNING TASK 5B: FALSE SHARING (PACKED VS. PADDED) =====
+
+--------------------------------------
+TASK 5B | Variant=packed | N=2 | Iters=200000000 | Run=1/3
+--------------------------------------
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=200000000 | Run=1 | Time=0.513905 s | ns/inc=2.570 | CPUs=3->3;1->0 | Status=PASS
+CSV5B,packed,2,64,200000000,1,0.513905,2.570,1.019881,2,3->3;1->0,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=2 | Iters=200000000 | Run=2/3
+--------------------------------------
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=200000000 | Run=2 | Time=0.573380 s | ns/inc=2.867 | CPUs=4->4;3->2 | Status=PASS
+CSV5B,packed,2,64,200000000,2,0.573380,2.867,1.139289,4,4->4;3->2,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=2 | Iters=200000000 | Run=3/3
+--------------------------------------
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=200000000 | Run=3 | Time=0.667121 s | ns/inc=3.336 | CPUs=5->5;2->3 | Status=PASS
+CSV5B,packed,2,64,200000000,3,0.667121,3.336,1.324508,1,5->5;2->3,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=2 | Iters=200000000 | Run=1/3
+--------------------------------------
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=200000000 | Run=1 | Time=0.344106 s | ns/inc=1.721 | CPUs=4->4;6->6 | Status=PASS
+CSV5B,padded,2,64,200000000,1,0.344106,1.721,0.681578,4,4->4;6->6,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=2 | Iters=200000000 | Run=2/3
+--------------------------------------
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=200000000 | Run=2 | Time=0.357785 s | ns/inc=1.789 | CPUs=7->7;2->3 | Status=PASS
+CSV5B,padded,2,64,200000000,2,0.357785,1.789,0.712406,2,7->7;2->3,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=2 | Iters=200000000 | Run=3/3
+--------------------------------------
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=200000000 | Run=3 | Time=0.351357 s | ns/inc=1.757 | CPUs=4->4;2->2 | Status=PASS
+CSV5B,padded,2,64,200000000,3,0.351357,1.757,0.696169,2,4->4;2->2,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=4 | Iters=200000000 | Run=1/3
+--------------------------------------
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=200000000 | Run=1 | Time=0.808334 s | ns/inc=4.042 | CPUs=6->2;0->4;7->7;1->1 | Status=PASS
+CSV5B,packed,4,64,200000000,1,0.808334,4.042,3.104214,4,6->2;0->4;7->7;1->1,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=4 | Iters=200000000 | Run=2/3
+--------------------------------------
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=200000000 | Run=2 | Time=0.772350 s | ns/inc=3.862 | CPUs=4->4;0->0;2->2;6->6 | Status=PASS
+CSV5B,packed,4,64,200000000,2,0.772350,3.862,2.907198,2,4->4;0->0;2->2;6->6,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=4 | Iters=200000000 | Run=3/3
+--------------------------------------
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=200000000 | Run=3 | Time=0.777381 s | ns/inc=3.887 | CPUs=2->2;4->6;5->5;1->1 | Status=PASS
+CSV5B,packed,4,64,200000000,3,0.777381,3.887,2.950286,6,2->2;4->6;5->5;1->1,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=4 | Iters=200000000 | Run=1/3
+--------------------------------------
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=200000000 | Run=1 | Time=0.348898 s | ns/inc=1.744 | CPUs=7->7;3->3;4->4;1->1 | Status=PASS
+CSV5B,padded,4,64,200000000,1,0.348898,1.744,1.370153,1,7->7;3->3;4->4;1->1,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=4 | Iters=200000000 | Run=2/3
+--------------------------------------
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=200000000 | Run=2 | Time=0.364618 s | ns/inc=1.823 | CPUs=2->4;3->3;0->0;6->6 | Status=PASS
+CSV5B,padded,4,64,200000000,2,0.364618,1.823,1.432498,43,2->4;3->3;0->0;6->6,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=4 | Iters=200000000 | Run=3/3
+--------------------------------------
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=200000000 | Run=3 | Time=0.396803 s | ns/inc=1.984 | CPUs=3->3;0->4;1->0;7->7 | Status=PASS
+CSV5B,padded,4,64,200000000,3,0.396803,1.984,1.533140,63,3->3;0->4;1->0;7->7,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=8 | Iters=200000000 | Run=1/3
+--------------------------------------
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=200000000 | Run=1 | Time=1.618475 s | ns/inc=8.092 | CPUs=2->2;6->6;0->0;4->4;5->5;7->7;1->1;3->3 | Status=PASS
+CSV5B,packed,8,64,200000000,1,1.618475,8.092,12.396154,2211,2->2;6->6;0->0;4->4;5->5;7->7;1->1;3->3,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=8 | Iters=200000000 | Run=2/3
+--------------------------------------
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=200000000 | Run=2 | Time=1.645654 s | ns/inc=8.228 | CPUs=5->5;4->4;7->7;1->1;3->3;6->6;0->2;0->0 | Status=PASS
+CSV5B,packed,8,64,200000000,2,1.645654,8.228,12.441423,3169,5->5;4->4;7->7;1->1;3->3;6->6;0->2;0->0,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=8 | Iters=200000000 | Run=3/3
+--------------------------------------
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=200000000 | Run=3 | Time=1.647442 s | ns/inc=8.237 | CPUs=6->6;5->5;0->4;2->2;1->1;3->3;4->4;7->7 | Status=PASS
+CSV5B,packed,8,64,200000000,3,1.647442,8.237,12.590256,1981,6->6;5->5;0->4;2->2;1->1;3->3;4->4;7->7,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=8 | Iters=200000000 | Run=1/3
+--------------------------------------
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=200000000 | Run=1 | Time=0.404080 s | ns/inc=2.020 | CPUs=2->2;0->0;6->6;3->3;5->5;7->7;1->1;4->4 | Status=PASS
+CSV5B,padded,8,64,200000000,1,0.404080,2.020,3.052332,326,2->2;0->0;6->6;3->3;5->5;7->7;1->1;4->4,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=8 | Iters=200000000 | Run=2/3
+--------------------------------------
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=200000000 | Run=2 | Time=0.407787 s | ns/inc=2.039 | CPUs=5->5;2->2;3->3;4->4;0->0;1->1;7->7;6->6 | Status=PASS
+CSV5B,padded,8,64,200000000,2,0.407787,2.039,3.066872,317,5->5;2->2;3->3;4->4;0->0;1->1;7->7;6->6,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=8 | Iters=200000000 | Run=3/3
+--------------------------------------
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=200000000 | Run=3 | Time=0.388768 s | ns/inc=1.944 | CPUs=6->6;5->5;2->2;7->7;1->1;0->0;3->3;4->4 | Status=PASS
+CSV5B,padded,8,64,200000000,3,0.388768,1.944,3.024468,365,6->6;5->5;2->2;7->7;1->1;0->0;3->3;4->4,1
+
+===== RUNNING ANALYSIS AND PLOTS =====
+
+### Task 5a — Lock Hand-Off Cost (Lock = ticket, N = 2, W = 0)
+| Placement | `taskset -c` | Cache Path | Median Time (s) | Median Acquisitions | Median ns / Hand-Off | Observed CPUs | Status |
+|---|---|---|---:|---:|---:|---|---|
+| SMT siblings (same core) | `0,1` | L1 / L2 | 1.0001 | 16,133,001 | **62.21** | `1->1;0->0` | 3/3 PASS |
+| Different cores, same socket | `0,2` | L3 | 1.0001 | 14,854,214 | **67.33** | `0->0;2->2` | 3/3 PASS |
+| Unpinned | `unpinned` | OS scheduled | 1.0002 | 15,179,581 | **65.89** | `0->0;2->2` | 3/3 PASS |
+| Different sockets / NUMA | N/A | Inter-socket | N/A | N/A | N/A | Single socket / 1 NUMA node | N/A |
+
+### Task 5b — False Sharing: Packed vs. Padded (Cache Line = 64 B, Iters/Thread = 200,000,000)
+| N | Packed Median Time (s) | Padded Median Time (s) | Packed ns/inc | Padded ns/inc | Speedup (Packed / Padded) | Status |
+|---:|---:|---:|---:|---:|---:|---|
+| 2 | 0.5734 | 0.3514 | 2.87 | 1.76 | **1.63x** | 3/3 & 3/3 PASS |
+| 4 | 0.7774 | 0.3646 | 3.89 | 1.82 | **2.13x** | 3/3 & 3/3 PASS |
+| 8 | 1.6457 | 0.4041 | 8.23 | 2.02 | **4.07x** | 3/3 & 3/3 PASS |
+
+Saved: /hw1/answers/results/task5/plots/01_handoff_ns.png
+Saved: /hw1/answers/results/task5/plots/02_false_sharing_time.png
+Saved: /hw1/answers/results/task5/plots/03_false_sharing_speedup.png
+
+TASK 5 ANALYSIS FINISHED
+Tables: /hw1/answers/results/task5/tables_task5.txt
+Plots: /hw1/answers/results/task5/plots
+
+TASK 5 EXECUTION FINISHED
+All results saved in: results/task5

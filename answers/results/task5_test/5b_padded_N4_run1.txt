@@ -1,0 +1,2 @@
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=20000000 | Run=1 | Time=0.034252 s | ns/inc=1.713 | CPUs=2->2;4->4;6->6;1->1 | Status=PASS
+CSV5B,padded,4,64,20000000,1,0.034252,1.713,0.128909,2,2->2;4->4;6->6;1->1,1

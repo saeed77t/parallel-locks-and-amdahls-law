@@ -1,0 +1,159 @@
+===== SYSTEM INFORMATION =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      0    0 0:0:0:0          yes
+  2    0      0    1 1:1:1:0          yes
+  3    0      0    1 1:1:1:0          yes
+  4    0      0    2 2:2:2:0          yes
+  5    0      0    2 2:2:2:0          yes
+  6    0      0    3 3:3:3:0          yes
+  7    0      0    3 3:3:3:0          yes
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+L1 Data Cache Line Size: 64 bytes
+Governor unavailable
+
+===== EXPERIMENT SETTINGS =====
+Mode: test | H: 8 | Repetitions: 1
+Task 5a Lock: ticket | Duration: 0.25s
+Detected Masks -> SMT siblings: 0,1 | Diff cores: 0,2 | Diff socket/NUMA: NA
+Task 5b Threads: 2 4 8  | Iters/thread: 20000000 | Cache line: 64B
+Perf unavailable. Using getrusage fallback.
+
+===== COMPILING TASK 5 (WITH -DUSE_PAUSE) =====
+
+===== RUNNING TASK 5A: LOCK HAND-OFF COST =====
+
+--------------------------------------
+TASK 5A | Placement=smt_siblings | Mask=0,1 | Lock=ticket | Run=1/1
+--------------------------------------
+Task5a | Lock=ticket | Run=1 | Time=0.250078 s | Ops=4098977 (T0=2039175, T1=2059802) | ns/handoff=61.010 | CPUs=0->0;1->1 | Status=PASS
+CSV5A,ticket,2,1,0.250078,4098977,2039175,2059802,61.010,0.497990,2,0->0;1->1,1
+
+--------------------------------------
+TASK 5A | Placement=diff_cores | Mask=0,2 | Lock=ticket | Run=1/1
+--------------------------------------
+Task5a | Lock=ticket | Run=1 | Time=0.250073 s | Ops=9117777 (T0=4548370, T1=4569407) | ns/handoff=27.427 | CPUs=2->2;0->0 | Status=PASS
+CSV5A,ticket,2,1,0.250073,9117777,4548370,4569407,27.427,0.497997,2,2->2;0->0,1
+
+Note: Single socket / single NUMA node detected -> 'diff_socket_numa' is N/A.
+
+--------------------------------------
+TASK 5A | Placement=unpinned | Mask=unpinned | Lock=ticket | Run=1/1
+--------------------------------------
+Task5a | Lock=ticket | Run=1 | Time=0.250137 s | Ops=3210429 (T0=1596089, T1=1614340) | ns/handoff=77.914 | CPUs=4->4;0->0 | Status=PASS
+CSV5A,ticket,2,1,0.250137,3210429,1596089,1614340,77.914,0.498123,1,4->4;0->0,1
+
+===== RUNNING TASK 5B: FALSE SHARING (PACKED VS. PADDED) =====
+
+--------------------------------------
+TASK 5B | Variant=packed | N=2 | Iters=20000000 | Run=1/1
+--------------------------------------
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=20000000 | Run=1 | Time=0.056148 s | ns/inc=2.807 | CPUs=0->0;3->3 | Status=PASS
+CSV5B,packed,2,64,20000000,1,0.056148,2.807,0.109768,2,0->0;3->3,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=2 | Iters=20000000 | Run=1/1
+--------------------------------------
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=20000000 | Run=1 | Time=0.035812 s | ns/inc=1.791 | CPUs=5->5;0->0 | Status=PASS
+CSV5B,padded,2,64,20000000,1,0.035812,1.791,0.066741,1,5->5;0->0,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=4 | Iters=20000000 | Run=1/1
+--------------------------------------
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=20000000 | Run=1 | Time=0.079543 s | ns/inc=3.977 | CPUs=0->0;4->4;6->6;2->2 | Status=PASS
+CSV5B,packed,4,64,20000000,1,0.079543,3.977,0.286232,2,0->0;4->4;6->6;2->2,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=4 | Iters=20000000 | Run=1/1
+--------------------------------------
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=20000000 | Run=1 | Time=0.034252 s | ns/inc=1.713 | CPUs=2->2;4->4;6->6;1->1 | Status=PASS
+CSV5B,padded,4,64,20000000,1,0.034252,1.713,0.128909,2,2->2;4->4;6->6;1->1,1
+
+--------------------------------------
+TASK 5B | Variant=packed | N=8 | Iters=20000000 | Run=1/1
+--------------------------------------
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=20000000 | Run=1 | Time=0.174126 s | ns/inc=8.706 | CPUs=2->2;0->0;4->4;6->6;3->5;1->1;3->3;3->7 | Status=PASS
+CSV5B,packed,8,64,20000000,1,0.174126,8.706,1.096332,225,2->2;0->0;4->4;6->6;3->5;1->1;3->3;3->7,1
+
+--------------------------------------
+TASK 5B | Variant=padded | N=8 | Iters=20000000 | Run=1/1
+--------------------------------------
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=20000000 | Run=1 | Time=0.046828 s | ns/inc=2.341 | CPUs=6->6;1->1;4->4;5->5;7->7;3->3;0->0;2->2 | Status=PASS
+CSV5B,padded,8,64,20000000,1,0.046828,2.341,0.323868,82,6->6;1->1;4->4;5->5;7->7;3->3;0->0;2->2,1
+
+===== RUNNING ANALYSIS AND PLOTS =====
+
+### Task 5a — Lock Hand-Off Cost (Lock = ticket, N = 2, W = 0)
+| Placement | `taskset -c` | Cache Path | Median Time (s) | Median Acquisitions | Median ns / Hand-Off | Observed CPUs | Status |
+|---|---|---|---:|---:|---:|---|---|
+| SMT siblings (same core) | `0` | L1 / L2 | NA | NA | **NA** | `2` | 0/1 PASS |
+| Different cores, same socket | `0` | L3 | NA | NA | **NA** | `2` | 0/1 PASS |
+| Unpinned | `unpinned` | OS scheduled | 0.2501 | 3,210,429 | **77.91** | `4->4;0->0` | 1/1 PASS |
+| Different sockets / NUMA | N/A | Inter-socket | N/A | N/A | N/A | Single socket / 1 NUMA node | N/A |
+
+### Task 5b — False Sharing: Packed vs. Padded (Cache Line = 64 B, Iters/Thread = 20,000,000)
+| N | Packed Median Time (s) | Padded Median Time (s) | Packed ns/inc | Padded ns/inc | Speedup (Packed / Padded) | Status |
+|---:|---:|---:|---:|---:|---:|---|
+| 2 | 0.0561 | 0.0358 | 2.81 | 1.79 | **1.57x** | 1/1 & 1/1 PASS |
+| 4 | 0.0795 | 0.0343 | 3.98 | 1.71 | **2.32x** | 1/1 & 1/1 PASS |
+| 8 | 0.1741 | 0.0468 | 8.71 | 2.34 | **3.72x** | 1/1 & 1/1 PASS |
+
+Traceback (most recent call last):
+  File "/hw1/answers/plots_task5.py", line 149, in <module>
+    bars = ax.bar(x, vals, color=["#2ca02c", "#1f77b4", "#ff7f0e"][:len(x)], width=0.55)
+  File "/usr/lib/python3/dist-packages/matplotlib/__init__.py", line 1416, in inner
+    return func(ax, *map(sanitize_sequence, args), **kwargs)
+  File "/usr/lib/python3/dist-packages/matplotlib/axes/_axes.py", line 2395, in bar
+    r = mpatches.Rectangle(
+  File "/usr/lib/python3/dist-packages/matplotlib/patches.py", line 733, in __init__
+    self._convert_units()  # Validate the inputs.
+  File "/usr/lib/python3/dist-packages/matplotlib/patches.py", line 744, in _convert_units
+    y1 = self.convert_yunits(self._y0 + self._height)
+TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'

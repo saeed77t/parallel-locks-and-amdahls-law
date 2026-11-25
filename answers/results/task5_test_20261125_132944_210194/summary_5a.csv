@@ -1,0 +1,4 @@
+placement,label,mask,cache_path,runs,passed,median_time_s,median_ops_total,median_ns_per_handoff,median_cpu_s,median_switches,sample_cpus
+smt_siblings,SMT siblings (same core),"0,1",L1 / L2,1,1,0.250078,4686558.0,53.361,0.497878,3.0,0->0;1->1
+diff_cores,"Different cores, same socket","0,2",L3,1,1,0.250071,3434918.0,72.803,0.497917,4.0,0->0;2->2
+unpinned,Unpinned,unpinned,OS scheduled,1,1,0.250236,3716476.0,67.331,0.49928,0.0,3->3;5->5
