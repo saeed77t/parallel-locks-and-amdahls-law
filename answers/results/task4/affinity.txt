@@ -1,0 +1,1 @@
+pid 107915's current affinity list: 0-7

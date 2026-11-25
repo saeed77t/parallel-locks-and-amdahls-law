@@ -1,0 +1,18 @@
+
+### Task 4 Table at N = H (8), F = 0.5
+| Lock | Median Time (s) | Speedup S(H) | Karp-Flatt e(H) | Context Switches | Task-Clock (ms) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| tas | 7.0512 | 0.489 | 2.1941 | 10592.0 | 52838.9 | 3/3 PASS |
+| ttas | 5.1498 | 0.670 | 1.5639 | 7352.0 | 40280.2 | 3/3 PASS |
+| backoff | 2.4205 | 1.425 | 0.6594 | 2289.0 | 16230.7 | 3/3 PASS |
+| ticket | 12.8754 | 0.268 | 4.1245 | 13960.0 | 101521.3 | 3/3 PASS |
+| mutex | 10.7764 | 0.320 | 3.4288 | 1422323.0 | 57351.9 | 3/3 PASS |
+
+### Task 4 Table at N = H (8), F = 0.1
+| Lock | Median Time (s) | Speedup S(H) | Karp-Flatt e(H) | Context Switches | Task-Clock (ms) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| tas | 6.9253 | 2.645 | 0.2893 | 8314.0 | 53921.8 | 3/3 PASS |
+| ttas | 5.4480 | 3.362 | 0.1971 | 5158.0 | 41131.5 | 3/3 PASS |
+| backoff | 5.2118 | 3.514 | 0.1824 | 5805.0 | 38502.4 | 3/3 PASS |
+| ticket | 10.2115 | 1.794 | 0.4943 | 11846.0 | 79845.5 | 3/3 PASS |
+| mutex | 12.5410 | 1.460 | 0.6397 | 1273670.0 | 72304.3 | 3/3 PASS |

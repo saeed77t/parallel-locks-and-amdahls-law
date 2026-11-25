@@ -1,0 +1,4 @@
+Mode=fixed Lock=ticket N=4 W=1 F=0.5 Run=3
+Time: 4.827779 s | CPU: 19.299900 s | CtxSw: 19 | Mismatch: 0 | Status: PASS
+CSV,ticket,4,0.5,3,4.827779,5000000,5000000,1
+METRICS,20000000,1280000000,1280000000,0,19.299900,19

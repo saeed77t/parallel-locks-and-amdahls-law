@@ -1,0 +1,2 @@
+Mode=fixed Lock=ticket N=16 W=10 F=0.1 Run=2
+PARALLEL_TIMEOUT
