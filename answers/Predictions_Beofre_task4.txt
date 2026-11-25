@@ -1,0 +1,20 @@
+Pre-TASK 4 - PERFORMANCE AND FAIRNESS PREDICTIONS
+
+
+Before running the Task 4 sweep, I expect overall speedup to be tightly capped for F = 0.5 (due to the large serial fraction) and significantly higher for F = 0.1 (where more private work can run in parallel). Across all spinlocks, performance should degrade sharply at N = 2H (16 threads) due to oversubscription and lock-holder preemption.
+
+TAS (Test-and-Set):
+I expect TAS to have the lowest speedup as N grows because every waiting thread repeatedly executes atomic test-and-set writes, generating heavy cache-line invalidation traffic. Consequently, its Karp-Flatt metric e(N) should rise steeply with N, especially at F = 0.5. Because it has no queuing mechanism, fairness will degrade under contention, with some threads starving while others repeatedly re-acquire the lock
+
+TTAS (Test-and-Test-and-Set):
+I expect TTAS to achieve better speedup than TAS because waiting threads spin on read-only loads in their local cache, reducing coherence traffic until the lock is released. Its e(N) should grow more slowly than TAS, though it will still rise at higher N due to the "thundering herd" of atomic exchanges whenever the lock becomes free. Fairness will likely remain poor (similar to or worse than TAS) because threads on the same core or with warm cache lines can re-acquire the lock before others.
+
+TTAS + Exponential Backoff:
+I expect TTAS with backoff to achieve the highest speedup among the spinlocks under heavy contention (N = 4, 8) by staggering retry attempts and reducing cache-coherence storms. Its e(N) should stay the flattest and closest to the target F up to N = H, before degrading at N = 16 due to oversubscription. Fairness should be better than plain TTAS because backing off gives other waiting threads a chance to acquire the lock, though it still lacks strict FIFO guarantees.
+
+
+Ticket Lock:
+I expect Ticket Lock to have the strongest fairness (Jain's index close to 1) up to N = H because it enforces strict FIFO ordering. Its speedup should be competitive at low N, but e(N) will likely rise as N approaches H because all waiting threads poll the shared now_serving counter. At N = 2H (16 threads), I expect severe performance collapse (and possible timeouts) because if the thread holding the next ticket is preempted off the CPU, every other thread must spin uselessly waiting for its turn.
+
+pthread_mutex_t:
+I expect pthread_mutex_t to have slightly higher overhead at low contention (N = 1, 2), but to remain stable and outperform spinlocks at N = 2H (16 threads). Its e(N) should stay relatively moderate up to N = H, and at N = 16 it should avoid spinlock collapse by putting waiting threads to sleep—producing much higher context-switch counts but lower wasted CPU time (task-clock) than spinlocks. Its fairness should remain high and consistent across both N = H and N = 2H due to OS/futex queue scheduling.

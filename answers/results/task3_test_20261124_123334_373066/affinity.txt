@@ -1,0 +1,1 @@
+pid 373066's current affinity list: 0-7

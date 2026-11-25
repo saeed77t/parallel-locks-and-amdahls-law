@@ -1,0 +1,14 @@
+Mode=serial Lock=serial N=1 W=10 Run=1
+THREAD,0,100000
+Time: 0.104743 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.104752
+Context switches: 0
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,serial,1,0.1,1,0.104743,100000,100000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104752,0,NA,NA

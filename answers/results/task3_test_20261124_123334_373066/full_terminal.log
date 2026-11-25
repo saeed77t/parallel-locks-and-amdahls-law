@@ -1,0 +1,1135 @@
+===== SYSTEM INFORMATION =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      0    0 0:0:0:0          yes
+  2    0      0    1 1:1:1:0          yes
+  3    0      0    1 1:1:1:0          yes
+  4    0      0    2 2:2:2:0          yes
+  5    0      0    2 2:2:2:0          yes
+  6    0      0    3 3:3:3:0          yes
+  7    0      0    3 3:3:3:0          yes
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Governor unavailable
+
+===== EXPERIMENT SETTINGS =====
+Mode: test
+H: 8
+2H: 16
+Iterations: 100000
+Repetitions: 1
+Locks: tas ttas backoff ticket mutex
+Pinning: none
+Perf unavailable.
+Using getrusage CPU time and context switches.
+
+===== COMPILING WITH PAUSE =====
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
+
+===== COMPILING WITHOUT PAUSE =====
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
+
+===== SMALL CORRECTNESS TEST =====
+
+======================================
+EXPERIMENT: serial
+LOCK: serial
+N: 1
+W: 10
+F: 0.1
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=serial Lock=serial N=1 W=10 Run=1
+THREAD,0,100000
+Time: 0.104743 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.104752
+Context switches: 0
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,serial,1,0.1,1,0.104743,100000,100000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104752,0,NA,NA
+
+======================================
+EXPERIMENT: test_fixed
+LOCK: tas
+N: 2
+W: 10
+F: 0.1
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fixed Lock=tas N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.054914 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.103337
+Context switches: 2
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,tas,2,0.1,1,0.054914,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.103337,2,NA,NA
+
+======================================
+EXPERIMENT: test_fixed
+LOCK: ttas
+N: 2
+W: 10
+F: 0.1
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fixed Lock=ttas N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.064516 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.125040
+Context switches: 5
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,ttas,2,0.1,1,0.064516,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.125040,5,NA,NA
+
+======================================
+EXPERIMENT: test_fixed
+LOCK: backoff
+N: 2
+W: 10
+F: 0.1
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fixed Lock=backoff N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.049492 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.095894
+Context switches: 1
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,backoff,2,0.1,1,0.049492,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.095894,1,NA,NA
+
+======================================
+EXPERIMENT: test_fixed
+LOCK: ticket
+N: 2
+W: 10
+F: 0.1
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fixed Lock=ticket N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.053140 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.101672
+Context switches: 3
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,ticket,2,0.1,1,0.053140,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.101672,3,NA,NA
+
+======================================
+EXPERIMENT: test_fixed
+LOCK: mutex
+N: 2
+W: 10
+F: 0.1
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fixed Lock=mutex N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.069818 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.130095
+Context switches: 181
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,mutex,2,0.1,1,0.069818,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.130095,181,NA,NA
+
+======================================
+EXPERIMENT: fairness
+LOCK: tas
+N: 2
+W: 0
+F: NA
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fair Lock=tas N=2 W=0 Run=1
+THREAD,0,3226506
+THREAD,1,3180509
+Time: 1.000330 s
+Expected total: 6407015 Actual total: 6407015
+Expected histogram: 410048960 Actual histogram: 410048960
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.999536
+Context switches: 4
+Max/min: 1.014462
+Jain: 0.999948462
+Correctness: PASS
+CSV,tas,2,NA,1,1.000330,3180509,3226506,1
+METRICS,6407015,6407015,6407015,410048960,410048960,0,1469598103934665603,1469598103934665603,1.999536,4,1.014462,0.999948462
+
+======================================
+EXPERIMENT: fairness
+LOCK: ttas
+N: 2
+W: 0
+F: NA
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fair Lock=ttas N=2 W=0 Run=1
+THREAD,0,3233267
+THREAD,1,4751326
+Time: 1.000313 s
+Expected total: 7984593 Actual total: 7984593
+Expected histogram: 511013952 Actual histogram: 511013952
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.994997
+Context switches: 5
+Max/min: 1.469512
+Jain: 0.965114064
+Correctness: PASS
+CSV,ttas,2,NA,1,1.000313,3233267,4751326,1
+METRICS,7984593,7984593,7984593,511013952,511013952,0,1469598103934665603,1469598103934665603,1.994997,5,1.469512,0.965114064
+
+======================================
+EXPERIMENT: fairness
+LOCK: backoff
+N: 2
+W: 0
+F: NA
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fair Lock=backoff N=2 W=0 Run=1
+THREAD,0,5295333
+THREAD,1,6215928
+Time: 1.000247 s
+Expected total: 11511261 Actual total: 11511261
+Expected histogram: 736720704 Actual histogram: 736720704
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.993422
+Context switches: 8
+Max/min: 1.173850
+Jain: 0.993644897
+Correctness: PASS
+CSV,backoff,2,NA,1,1.000247,5295333,6215928,1
+METRICS,11511261,11511261,11511261,736720704,736720704,0,1469598103934665603,1469598103934665603,1.993422,8,1.173850,0.993644897
+
+======================================
+EXPERIMENT: fairness
+LOCK: ticket
+N: 2
+W: 0
+F: NA
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fair Lock=ticket N=2 W=0 Run=1
+THREAD,0,2650046
+THREAD,1,2646363
+Time: 1.000198 s
+Expected total: 5296409 Actual total: 5296409
+Expected histogram: 338970176 Actual histogram: 338970176
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.992623
+Context switches: 7
+Max/min: 1.001392
+Jain: 0.999999516
+Correctness: PASS
+CSV,ticket,2,NA,1,1.000198,2646363,2650046,1
+METRICS,5296409,5296409,5296409,338970176,338970176,0,1469598103934665603,1469598103934665603,1.992623,7,1.001392,0.999999516
+
+======================================
+EXPERIMENT: fairness
+LOCK: mutex
+N: 2
+W: 0
+F: NA
+PAUSE: pause
+RUN: 1 / 1
+======================================
+Mode=fair Lock=mutex N=2 W=0 Run=1
+THREAD,0,708909
+THREAD,1,672952
+Time: 1.000263 s
+Expected total: 1381861 Actual total: 1381861
+Expected histogram: 88439104 Actual histogram: 88439104
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.973741
+Context switches: 832
+Max/min: 1.053432
+Jain: 0.999323381
+Correctness: PASS
+CSV,mutex,2,NA,1,1.000263,672952,708909,1
+METRICS,1381861,1381861,1381861,88439104,88439104,0,1469598103934665603,1469598103934665603,1.973741,832,1.053432,0.999323381
+
+======================================
+EXPERIMENT: test_fixed
+LOCK: ttas
+N: 2
+W: 10
+F: 0.1
+PAUSE: nopause
+RUN: 1 / 1
+======================================
+Mode=fixed Lock=ttas N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.049832 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.096175
+Context switches: 3
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,ttas,2,0.1,1,0.049832,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.096175,3,NA,NA
+
+===== ASSEMBLY EVIDENCE =====
+
+===== pause =====
+46:	movabsq	$1099511628211, %rdi
+180:	xchgl	backoff_flag(%rip), %eax
+211:	xchgl	ttas_flag(%rip), %eax
+228:	xchgb	tas_flag(%rip), %al
+248:	lock xaddl	%edx, next_ticket(%rip)
+801:	xchgl	go(%rip), %eax
+819:	xchgl	stop(%rip), %eax
+===== TAKE LOCK =====
+take_lock:
+.LFB5523:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L56
+	movl	lock_id(%rip), %eax
+	leaq	.L24(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L24:
+	.long	.L47-.L24
+	.long	.L48-.L24
+	.long	.L37-.L24
+	.long	.L25-.L24
+	.long	.L23-.L24
+	.text
+	.p2align 4,,10
+	.p2align 3
+.L56:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L37:
+	movl	$16, %edx
+	movl	$1, %ecx
+.L26:
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L32
+.L58:
+	movl	%ecx, %eax
+	xchgl	backoff_flag(%rip), %eax
+	testl	%eax, %eax
+	je	.L56
+	xorl	%eax, %eax
+	.p2align 4,,10
+	.p2align 3
+.L33:
+	rep nop
+	addl	$1, %eax
+	cmpl	%eax, %edx
+	jne	.L33
+	leal	(%rdx,%rdx), %eax
+	cmpl	$1024, %edx
+	cmovl	%eax, %edx
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	jne	.L58
+.L32:
+	rep nop
+	jmp	.L26
+	.p2align 4,,10
+	.p2align 3
+.L48:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L27:
+	movl	ttas_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L30
+	movl	%edx, %eax
+	xchgl	ttas_flag(%rip), %eax
+	testl	%eax, %eax
+	je	.L59
+.L30:
+	rep nop
+	jmp	.L27
+	.p2align 4,,10
+	.p2align 3
+.L47:
+	movl	$1, %edx
+	jmp	.L28
+	.p2align 4,,10
+	.p2align 3
+.L29:
+	rep nop
+.L28:
+	movl	%edx, %eax
+	xchgb	tas_flag(%rip), %al
+	testb	%al, %al
+	jne	.L29
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_lock@PLT
+	testl	%eax, %eax
+	jne	.L54
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	movl	$1, %edx
+	lock xaddl	%edx, next_ticket(%rip)
+	jmp	.L35
+	.p2align 4,,10
+	.p2align 3
+.L36:
+	rep nop
+.L35:
+	movl	now_serving(%rip), %eax
+	cmpl	%edx, %eax
+	jne	.L36
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L59:
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	take_lock.cold, @function
+take_lock.cold:
+.LFSB5523:
+.L54:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE5523:
+	.text
+	.size	take_lock, .-take_lock
+===== RELEASE LOCK =====
+release_lock:
+.LFB5524:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L73
+	movl	lock_id(%rip), %eax
+	leaq	.L63(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L63:
+	.long	.L67-.L63
+	.long	.L66-.L63
+	.long	.L65-.L63
+	.long	.L64-.L63
+	.long	.L62-.L63
+	.text
+.L73:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L64:
+	lock addl	$1, now_serving(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L62:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_unlock@PLT
+	testl	%eax, %eax
+	jne	.L71
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L67:
+	movb	$0, tas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L66:
+	movl	$0, ttas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L65:
+	movl	$0, backoff_flag(%rip)
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	release_lock.cold, @function
+release_lock.cold:
+.LFSB5524:
+.L71:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE5524:
+	.text
+	.size	release_lock, .-release_lock
+
+===== nopause =====
+46:	movabsq	$1099511628211, %rdi
+178:	xchgl	backoff_flag(%rip), %eax
+193:	xchgl	ttas_flag(%rip), %eax
+205:	xchgb	tas_flag(%rip), %al
+225:	lock xaddl	%edx, next_ticket(%rip)
+768:	xchgl	go(%rip), %eax
+786:	xchgl	stop(%rip), %eax
+===== TAKE LOCK =====
+take_lock:
+.LFB50:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L53
+	movl	lock_id(%rip), %eax
+	leaq	.L24(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L24:
+	.long	.L41-.L24
+	.long	.L42-.L24
+	.long	.L43-.L24
+	.long	.L25-.L24
+	.long	.L23-.L24
+	.text
+.L53:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L43:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L31:
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L31
+	movl	%edx, %eax
+	xchgl	backoff_flag(%rip), %eax
+	testl	%eax, %eax
+	jne	.L31
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L42:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L29:
+	movl	ttas_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L29
+	movl	%edx, %eax
+	xchgl	ttas_flag(%rip), %eax
+	testl	%eax, %eax
+	jne	.L29
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L41:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L28:
+	movl	%edx, %eax
+	xchgb	tas_flag(%rip), %al
+	testb	%al, %al
+	jne	.L28
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_lock@PLT
+	testl	%eax, %eax
+	jne	.L51
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	movl	$1, %edx
+	lock xaddl	%edx, next_ticket(%rip)
+	.p2align 4,,10
+	.p2align 3
+.L32:
+	movl	now_serving(%rip), %eax
+	cmpl	%edx, %eax
+	jne	.L32
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	take_lock.cold, @function
+take_lock.cold:
+.LFSB50:
+.L51:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE50:
+	.text
+	.size	take_lock, .-take_lock
+===== RELEASE LOCK =====
+release_lock:
+.LFB51:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L68
+	movl	lock_id(%rip), %eax
+	leaq	.L58(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L58:
+	.long	.L62-.L58
+	.long	.L61-.L58
+	.long	.L60-.L58
+	.long	.L59-.L58
+	.long	.L57-.L58
+	.text
+.L68:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L59:
+	lock addl	$1, now_serving(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L57:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_unlock@PLT
+	testl	%eax, %eax
+	jne	.L66
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L62:
+	movb	$0, tas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L61:
+	movl	$0, ttas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L60:
+	movl	$0, backoff_flag(%rip)
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	release_lock.cold, @function
+release_lock.cold:
+.LFSB51:
+.L66:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE51:
+	.text
+	.size	release_lock, .-release_lock
+
+===== ALL RAW RESULTS =====
+lock,N,F,run,time_s,ops_min,ops_max,ok,experiment,pause,ops_total,expected_total,actual_total,expected_hist,actual_hist,mismatched_buckets,expected_max,actual_max,cpu_time_s,context_switches,max_min,jain
+serial,1,0.1,1,0.104743,100000,100000,1,serial,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104752,0,NA,NA
+tas,2,0.1,1,0.054914,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.103337,2,NA,NA
+ttas,2,0.1,1,0.064516,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.125040,5,NA,NA
+backoff,2,0.1,1,0.049492,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.095894,1,NA,NA
+ticket,2,0.1,1,0.053140,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.101672,3,NA,NA
+mutex,2,0.1,1,0.069818,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.130095,181,NA,NA
+tas,2,NA,1,1.000330,3180509,3226506,1,fairness,pause,6407015,6407015,6407015,410048960,410048960,0,1469598103934665603,1469598103934665603,1.999536,4,1.014462,0.999948462
+ttas,2,NA,1,1.000313,3233267,4751326,1,fairness,pause,7984593,7984593,7984593,511013952,511013952,0,1469598103934665603,1469598103934665603,1.994997,5,1.469512,0.965114064
+backoff,2,NA,1,1.000247,5295333,6215928,1,fairness,pause,11511261,11511261,11511261,736720704,736720704,0,1469598103934665603,1469598103934665603,1.993422,8,1.173850,0.993644897
+ticket,2,NA,1,1.000198,2646363,2650046,1,fairness,pause,5296409,5296409,5296409,338970176,338970176,0,1469598103934665603,1469598103934665603,1.992623,7,1.001392,0.999999516
+mutex,2,NA,1,1.000263,672952,708909,1,fairness,pause,1381861,1381861,1381861,88439104,88439104,0,1469598103934665603,1469598103934665603,1.973741,832,1.053432,0.999323381
+ttas,2,0.1,1,0.049832,50000,50000,1,test_fixed,nopause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.096175,3,NA,NA
+
+===== PER-THREAD OPERATIONS =====
+experiment,lock,N,pause,run,thread_id,operations
+serial,serial,1,pause,1,0,100000
+test_fixed,tas,2,pause,1,0,50000
+test_fixed,tas,2,pause,1,1,50000
+test_fixed,ttas,2,pause,1,0,50000
+test_fixed,ttas,2,pause,1,1,50000
+test_fixed,backoff,2,pause,1,0,50000
+test_fixed,backoff,2,pause,1,1,50000
+test_fixed,ticket,2,pause,1,0,50000
+test_fixed,ticket,2,pause,1,1,50000
+test_fixed,mutex,2,pause,1,0,50000
+test_fixed,mutex,2,pause,1,1,50000
+fairness,tas,2,pause,1,0,3226506
+fairness,tas,2,pause,1,1,3180509
+fairness,ttas,2,pause,1,0,3233267
+fairness,ttas,2,pause,1,1,4751326
+fairness,backoff,2,pause,1,0,5295333
+fairness,backoff,2,pause,1,1,6215928
+fairness,ticket,2,pause,1,0,2650046
+fairness,ticket,2,pause,1,1,2646363
+fairness,mutex,2,pause,1,0,708909
+fairness,mutex,2,pause,1,1,672952
+test_fixed,ttas,2,nopause,1,0,50000
+test_fixed,ttas,2,nopause,1,1,50000
+
+===== ANALYSIS AND PLOTS =====
+
+===== SERIAL REFERENCE =====
+Median serial time: 0.104743
+
+=============================================
+Experiment: serial
+Lock: serial
+N: 1
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.104743
+Median CPU time: 0.104752
+Median context switches: 0.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: test_fixed
+Lock: tas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.054914
+Median CPU time: 0.103337
+Median context switches: 2.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.9074006628546456
+Karp-Flatt: 0.048547396962087985
+
+=============================================
+Experiment: test_fixed
+Lock: ttas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.064516
+Median CPU time: 0.12504
+Median context switches: 5.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.623519747039494
+Karp-Flatt: 0.23189139131015923
+
+=============================================
+Experiment: test_fixed
+Lock: backoff
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.049492
+Median CPU time: 0.095894
+Median context switches: 1.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 2.1163622403620788
+Karp-Flatt: -0.05498219451419195
+
+=============================================
+Experiment: test_fixed
+Lock: ticket
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.05314
+Median CPU time: 0.101672
+Median context switches: 3.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.9710764019570945
+Karp-Flatt: 0.014674011628462047
+
+=============================================
+Experiment: test_fixed
+Lock: mutex
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.069818
+Median CPU time: 0.130095
+Median context switches: 181.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.5002291672634565
+Karp-Flatt: 0.333129660215957
+
+=============================================
+Experiment: fairness
+Lock: tas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.00033
+Median CPU time: 1.999536
+Median context switches: 4.0
+Median total operations: 6407015.0
+Jain index: 0.999948462
+Max/min ratio: 1.014462
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: ttas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000313
+Median CPU time: 1.994997
+Median context switches: 5.0
+Median total operations: 7984593.0
+Jain index: 0.965114064
+Max/min ratio: 1.469512
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: backoff
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000247
+Median CPU time: 1.993422
+Median context switches: 8.0
+Median total operations: 11511261.0
+Jain index: 0.993644897
+Max/min ratio: 1.17385
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: ticket
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000198
+Median CPU time: 1.992623
+Median context switches: 7.0
+Median total operations: 5296409.0
+Jain index: 0.999999516
+Max/min ratio: 1.001392
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: mutex
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000263
+Median CPU time: 1.973741
+Median context switches: 832.0
+Median total operations: 1381861.0
+Jain index: 0.999323381
+Max/min ratio: 1.053432
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: test_fixed
+Lock: ttas
+N: 2
+Pause: nopause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.049832
+Median CPU time: 0.096175
+Median context switches: 3.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 2.101922459463798
+Karp-Flatt: -0.04849011389782598
+
+===== VALIDATION =====
+Total experiments: 12
+Correct experiments: 12
+SMALL TEST: PASS
+Saved: /hw1/answers/results/task3_test_20261124_123334_373066/plots/02_jain_fairness.png
+Saved: /hw1/answers/results/task3_test_20261124_123334_373066/plots/03_max_min_ratio.png
+Saved: /hw1/answers/results/task3_test_20261124_123334_373066/plots/04_fairness_operations.png
+
+==================================================
+TASK 3 ANALYSIS FINISHED
+==================================================
+Summary: /hw1/answers/results/task3_test_20261124_123334_373066/summary.csv
+Plots: /hw1/answers/results/task3_test_20261124_123334_373066/plots
+
+===== FINAL SUMMARY =====
+experiment,lock,N,pause,runs,passed,wrong,timeouts,errors,all_correct,median_time_s,median_cpu_time_s,median_task_clock_ms,median_context_switches,median_operations,median_jain,median_max_min,lock_cost_ns,speedup,karp_flatt
+serial,serial,1,pause,1,1,0,0,0,True,0.104743,0.104752,104.752,0.0,100000.0,,,,,
+test_fixed,tas,2,pause,1,1,0,0,0,True,0.054914,0.103337,103.337,2.0,100000.0,,,,1.9074006628546456,0.048547396962087985
+test_fixed,ttas,2,pause,1,1,0,0,0,True,0.064516,0.12504,125.04,5.0,100000.0,,,,1.623519747039494,0.23189139131015923
+test_fixed,backoff,2,pause,1,1,0,0,0,True,0.049492,0.095894,95.89399999999999,1.0,100000.0,,,,2.1163622403620788,-0.05498219451419195
+test_fixed,ticket,2,pause,1,1,0,0,0,True,0.05314,0.101672,101.672,3.0,100000.0,,,,1.9710764019570945,0.014674011628462047
+test_fixed,mutex,2,pause,1,1,0,0,0,True,0.069818,0.130095,130.095,181.0,100000.0,,,,1.5002291672634565,0.333129660215957
+fairness,tas,2,pause,1,1,0,0,0,True,1.00033,1.999536,1999.536,4.0,6407015.0,0.999948462,1.014462,,,
+fairness,ttas,2,pause,1,1,0,0,0,True,1.000313,1.994997,1994.9969999999998,5.0,7984593.0,0.965114064,1.469512,,,
+fairness,backoff,2,pause,1,1,0,0,0,True,1.000247,1.993422,1993.422,8.0,11511261.0,0.993644897,1.17385,,,
+fairness,ticket,2,pause,1,1,0,0,0,True,1.000198,1.992623,1992.623,7.0,5296409.0,0.999999516,1.001392,,,
+fairness,mutex,2,pause,1,1,0,0,0,True,1.000263,1.973741,1973.741,832.0,1381861.0,0.999323381,1.053432,,,
+test_fixed,ttas,2,nopause,1,1,0,0,0,True,0.049832,0.096175,96.175,3.0,100000.0,,,,2.101922459463798,-0.04849011389782598
+
+TASK 3 EXECUTION FINISHED
+All results saved in: results/task3_test_20261124_123334_373066

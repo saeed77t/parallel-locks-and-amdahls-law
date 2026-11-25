@@ -1,0 +1,5 @@
+MODE=test
+H=8
+H2=16
+ITERS=100000
+REPS=1

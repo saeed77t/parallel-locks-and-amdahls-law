@@ -1,0 +1,12 @@
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      

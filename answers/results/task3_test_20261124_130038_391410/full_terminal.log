@@ -1,0 +1,1895 @@
++ echo '===== SYSTEM INFORMATION ====='
+===== SYSTEM INFORMATION =====
++ lscpu
++ tee results/task3_test_20261124_130038_391410/lscpu.txt
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
++ lscpu -e
++ tee results/task3_test_20261124_130038_391410/lscpu_e.txt
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      0    0 0:0:0:0          yes
+  2    0      0    1 1:1:1:0          yes
+  3    0      0    1 1:1:1:0          yes
+  4    0      0    2 2:2:2:0          yes
+  5    0      0    2 2:2:2:0          yes
+  6    0      0    3 3:3:3:0          yes
+  7    0      0    3 3:3:3:0          yes
++ gcc --version
++ tee results/task3_test_20261124_130038_391410/gcc_version.txt
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
++ uname -a
++ taskset -pc 391410
++ GOVERNOR=/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
++ '[' -r /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ']'
++ echo 'Governor unavailable'
++ tee results/task3_test_20261124_130038_391410/governor.txt
+Governor unavailable
++ cp task3.c benchmark.h run_task3.sh plots_task3.py results/task3_test_20261124_130038_391410/
++ echo ''
+
++ echo '===== EXPERIMENT SETTINGS ====='
+===== EXPERIMENT SETTINGS =====
++ echo 'Mode: test'
+Mode: test
++ echo 'H: 8'
+H: 8
++ echo '2H: 16'
+2H: 16
++ echo 'Iterations: 100000'
+Iterations: 100000
++ echo 'Repetitions: 1'
+Repetitions: 1
++ echo 'Locks: tas ttas backoff ticket mutex'
+Locks: tas ttas backoff ticket mutex
++ echo 'Pinning: none'
+Pinning: none
++ cat
++ EVENTS=
++ command -v perf
++ perf stat -e task-clock,context-switches,cycles,instructions,cache-misses -- true
++ perf stat -e task-clock,context-switches -- true
++ '[' -n '' ']'
++ echo 'Perf unavailable.'
++ tee results/task3_test_20261124_130038_391410/perf_status.txt
+Perf unavailable.
++ echo 'Using getrusage CPU time and context switches.'
+Using getrusage CPU time and context switches.
++ echo ''
+
++ echo '===== COMPILING WITH PAUSE ====='
+===== COMPILING WITH PAUSE =====
++ gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE task3.c -o task3_pause
++ tee results/task3_test_20261124_130038_391410/build_pause.txt
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
++ echo ''
+
++ echo '===== COMPILING WITHOUT PAUSE ====='
+===== COMPILING WITHOUT PAUSE =====
++ gcc -std=c11 -O2 -Wall -Wextra -pthread task3.c -o task3_nopause
++ tee results/task3_test_20261124_130038_391410/build_nopause.txt
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
++ gcc -std=c11 -O2 -pthread -DUSE_PAUSE -S task3.c -o results/task3_test_20261124_130038_391410/pause.s
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
++ gcc -std=c11 -O2 -pthread -S task3.c -o results/task3_test_20261124_130038_391410/nopause.s
+task3.c: In function 'timeout_handler':
+task3.c:368:11: warning: ignoring return value of 'write' declared with attribute 'warn_unused_result' [-Wunused-result]
+  368 |     (void)write(
+      |           ^~~~~~
+  369 |         STDERR_FILENO,
+      |         ~~~~~~~~~~~~~~
+  370 |         msg,
+      |         ~~~~
+  371 |         sizeof(msg) - 1
+      |         ~~~~~~~~~~~~~~~
+  372 |     );
+      |     ~      
++ echo lock,N,F,run,time_s,ops_min,ops_max,ok,experiment,pause,ops_total,expected_total,actual_total,expected_hist,actual_hist,mismatched_buckets,expected_max,actual_max,cpu_time_s,context_switches,max_min,jain
++ echo experiment,lock,N,pause,run,thread_id,operations
++ '[' test = test ']'
++ echo ''
+
++ echo '===== SMALL CORRECTNESS TEST ====='
+===== SMALL CORRECTNESS TEST =====
++ run_case serial serial serial 1 10 pause 1
++ local experiment=serial
++ local mode=serial
++ local lock=serial
++ local n=1
++ local w=10
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: serial'
+EXPERIMENT: serial
++ echo 'LOCK: serial'
+LOCK: serial
++ echo 'N: 1'
+N: 1
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1.txt
++ cmd=('./task3_pause' 'serial' 'serial' '1' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause serial serial 1 10 1 100000
++ tee results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1.txt
+Mode=serial Lock=serial N=1 W=10 Run=1
+THREAD,0,100000
+Time: 0.104509 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.104519
+Context switches: 0
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,serial,1,0.1,1,0.104509,100000,100000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104519,0,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1.txt
++ csv=serial,1,0.1,1,0.104509,100000,100000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104519,0,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n serial,1,0.1,1,0.104509,100000,100000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104519,0,NA,NA ']'
++ echo serial,1,0.1,1,0.104509,100000,100000,1,serial,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104519,0,NA,NA
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/serial_serial_N1_pause_run1.txt
++ echo serial,serial,1,pause,1,0,100000
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case test_fixed fixed tas 2 10 pause 1
++ local experiment=test_fixed
++ local mode=fixed
++ local lock=tas
++ local n=2
++ local w=10
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: test_fixed'
+EXPERIMENT: test_fixed
++ echo 'LOCK: tas'
+LOCK: tas
++ echo 'N: 2'
+N: 2
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fixed' 'tas' '2' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fixed tas 2 10 1 100000
++ tee results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1.txt
+Mode=fixed Lock=tas N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.056994 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.108347
+Context switches: 1
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,tas,2,0.1,1,0.056994,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.108347,1,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1.txt
++ csv=tas,2,0.1,1,0.056994,50000,50000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.108347,1,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n tas,2,0.1,1,0.056994,50000,50000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.108347,1,NA,NA ']'
++ echo tas,2,0.1,1,0.056994,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.108347,1,NA,NA
++ IFS=,
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/test_fixed_tas_N2_pause_run1.txt
++ read -r tag tid count
++ echo test_fixed,tas,2,pause,1,0,50000
++ IFS=,
++ read -r tag tid count
++ echo test_fixed,tas,2,pause,1,1,50000
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case test_fixed fixed ttas 2 10 pause 1
++ local experiment=test_fixed
++ local mode=fixed
++ local lock=ttas
++ local n=2
++ local w=10
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: test_fixed'
+EXPERIMENT: test_fixed
++ echo 'LOCK: ttas'
+LOCK: ttas
++ echo 'N: 2'
+N: 2
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fixed' 'ttas' '2' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fixed ttas 2 10 1 100000
++ tee results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1.txt
+Mode=fixed Lock=ttas N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.059685 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.115443
+Context switches: 1
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,ttas,2,0.1,1,0.059685,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115443,1,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1.txt
++ csv=ttas,2,0.1,1,0.059685,50000,50000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115443,1,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n ttas,2,0.1,1,0.059685,50000,50000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115443,1,NA,NA ']'
++ echo ttas,2,0.1,1,0.059685,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115443,1,NA,NA
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_pause_run1.txt
++ echo test_fixed,ttas,2,pause,1,0,50000
++ IFS=,
++ read -r tag tid count
++ echo test_fixed,ttas,2,pause,1,1,50000
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case test_fixed fixed backoff 2 10 pause 1
++ local experiment=test_fixed
++ local mode=fixed
++ local lock=backoff
++ local n=2
++ local w=10
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: test_fixed'
+EXPERIMENT: test_fixed
++ echo 'LOCK: backoff'
+LOCK: backoff
++ echo 'N: 2'
+N: 2
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fixed' 'backoff' '2' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fixed backoff 2 10 1 100000
++ tee results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1.txt
+Mode=fixed Lock=backoff N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.058603 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.115680
+Context switches: 1
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,backoff,2,0.1,1,0.058603,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115680,1,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1.txt
++ csv=backoff,2,0.1,1,0.058603,50000,50000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115680,1,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n backoff,2,0.1,1,0.058603,50000,50000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115680,1,NA,NA ']'
++ echo backoff,2,0.1,1,0.058603,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115680,1,NA,NA
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/test_fixed_backoff_N2_pause_run1.txt
++ echo test_fixed,backoff,2,pause,1,0,50000
++ IFS=,
++ read -r tag tid count
++ echo test_fixed,backoff,2,pause,1,1,50000
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case test_fixed fixed ticket 2 10 pause 1
++ local experiment=test_fixed
++ local mode=fixed
++ local lock=ticket
++ local n=2
++ local w=10
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: test_fixed'
+EXPERIMENT: test_fixed
++ echo 'LOCK: ticket'
+LOCK: ticket
++ echo 'N: 2'
+N: 2
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fixed' 'ticket' '2' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fixed ticket 2 10 1 100000
++ tee results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1.txt
+Mode=fixed Lock=ticket N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.059160 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.113586
+Context switches: 3
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,ticket,2,0.1,1,0.059160,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.113586,3,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1.txt
++ csv=ticket,2,0.1,1,0.059160,50000,50000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.113586,3,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n ticket,2,0.1,1,0.059160,50000,50000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.113586,3,NA,NA ']'
++ echo ticket,2,0.1,1,0.059160,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.113586,3,NA,NA
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/test_fixed_ticket_N2_pause_run1.txt
++ echo test_fixed,ticket,2,pause,1,0,50000
++ IFS=,
++ read -r tag tid count
++ echo test_fixed,ticket,2,pause,1,1,50000
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case test_fixed fixed mutex 2 10 pause 1
++ local experiment=test_fixed
++ local mode=fixed
++ local lock=mutex
++ local n=2
++ local w=10
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: test_fixed'
+EXPERIMENT: test_fixed
++ echo 'LOCK: mutex'
+LOCK: mutex
++ echo 'N: 2'
+N: 2
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fixed' 'mutex' '2' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fixed mutex 2 10 1 100000
++ tee results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1.txt
+Mode=fixed Lock=mutex N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.060828 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.119267
+Context switches: 46
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,mutex,2,0.1,1,0.060828,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.119267,46,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1.txt
++ csv=mutex,2,0.1,1,0.060828,50000,50000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.119267,46,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n mutex,2,0.1,1,0.060828,50000,50000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.119267,46,NA,NA ']'
++ echo mutex,2,0.1,1,0.060828,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.119267,46,NA,NA
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/test_fixed_mutex_N2_pause_run1.txt
++ echo test_fixed,mutex,2,pause,1,0,50000
++ IFS=,
++ read -r tag tid count
++ echo test_fixed,mutex,2,pause,1,1,50000
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case fairness fair tas 2 0 pause 1
++ local experiment=fairness
++ local mode=fair
++ local lock=tas
++ local n=2
++ local w=0
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 0 -eq 0 ']'
++ F=NA
++ iters=0
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: fairness'
+EXPERIMENT: fairness
++ echo 'LOCK: tas'
+LOCK: tas
++ echo 'N: 2'
+N: 2
++ echo 'W: 0'
+W: 0
++ echo 'F: NA'
+F: NA
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fair' 'tas' '2' '0' '1' '0')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fair tas 2 0 1 0
++ tee results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1.txt
+Mode=fair Lock=tas N=2 W=0 Run=1
+THREAD,0,2641040
+THREAD,1,2861356
+Time: 1.000296 s
+Expected total: 5502396 Actual total: 5502396
+Expected histogram: 352153344 Actual histogram: 352153344
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.995843
+Context switches: 2
+Max/min: 1.083420
+Jain: 0.998399364
+Correctness: PASS
+CSV,tas,2,NA,1,1.000296,2641040,2861356,1
+METRICS,5502396,5502396,5502396,352153344,352153344,0,1469598103934665603,1469598103934665603,1.995843,2,1.083420,0.998399364
++ '[' -f results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1.txt
++ csv=tas,2,NA,1,1.000296,2641040,2861356,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1.txt
++ metrics=5502396,5502396,5502396,352153344,352153344,0,1469598103934665603,1469598103934665603,1.995843,2,1.083420,0.998399364
++ '[' 0 -eq 0 ']'
++ '[' -n tas,2,NA,1,1.000296,2641040,2861356,1 ']'
++ '[' -n 5502396,5502396,5502396,352153344,352153344,0,1469598103934665603,1469598103934665603,1.995843,2,1.083420,0.998399364 ']'
++ echo tas,2,NA,1,1.000296,2641040,2861356,1,fairness,pause,5502396,5502396,5502396,352153344,352153344,0,1469598103934665603,1469598103934665603,1.995843,2,1.083420,0.998399364
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/fairness_tas_N2_pause_run1.txt
++ echo fairness,tas,2,pause,1,0,2641040
++ IFS=,
++ read -r tag tid count
++ echo fairness,tas,2,pause,1,1,2861356
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case fairness fair ttas 2 0 pause 1
++ local experiment=fairness
++ local mode=fair
++ local lock=ttas
++ local n=2
++ local w=0
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 0 -eq 0 ']'
++ F=NA
++ iters=0
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: fairness'
+EXPERIMENT: fairness
++ echo 'LOCK: ttas'
+LOCK: ttas
++ echo 'N: 2'
+N: 2
++ echo 'W: 0'
+W: 0
++ echo 'F: NA'
+F: NA
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fair' 'ttas' '2' '0' '1' '0')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fair ttas 2 0 1 0
++ tee results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1.txt
+Mode=fair Lock=ttas N=2 W=0 Run=1
+THREAD,0,5053100
+THREAD,1,3127799
+Time: 1.000210 s
+Expected total: 8180899 Actual total: 8180899
+Expected histogram: 523577536 Actual histogram: 523577536
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.994943
+Context switches: 7
+Max/min: 1.615545
+Jain: 0.947521171
+Correctness: PASS
+CSV,ttas,2,NA,1,1.000210,3127799,5053100,1
+METRICS,8180899,8180899,8180899,523577536,523577536,0,1469598103934665603,1469598103934665603,1.994943,7,1.615545,0.947521171
++ '[' -f results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1.txt
++ csv=ttas,2,NA,1,1.000210,3127799,5053100,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1.txt
++ metrics=8180899,8180899,8180899,523577536,523577536,0,1469598103934665603,1469598103934665603,1.994943,7,1.615545,0.947521171
++ '[' 0 -eq 0 ']'
++ '[' -n ttas,2,NA,1,1.000210,3127799,5053100,1 ']'
++ '[' -n 8180899,8180899,8180899,523577536,523577536,0,1469598103934665603,1469598103934665603,1.994943,7,1.615545,0.947521171 ']'
++ echo ttas,2,NA,1,1.000210,3127799,5053100,1,fairness,pause,8180899,8180899,8180899,523577536,523577536,0,1469598103934665603,1469598103934665603,1.994943,7,1.615545,0.947521171
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/fairness_ttas_N2_pause_run1.txt
++ echo fairness,ttas,2,pause,1,0,5053100
++ IFS=,
++ read -r tag tid count
++ echo fairness,ttas,2,pause,1,1,3127799
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case fairness fair backoff 2 0 pause 1
++ local experiment=fairness
++ local mode=fair
++ local lock=backoff
++ local n=2
++ local w=0
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 0 -eq 0 ']'
++ F=NA
++ iters=0
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: fairness'
+EXPERIMENT: fairness
++ echo 'LOCK: backoff'
+LOCK: backoff
++ echo 'N: 2'
+N: 2
++ echo 'W: 0'
+W: 0
++ echo 'F: NA'
+F: NA
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fair' 'backoff' '2' '0' '1' '0')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fair backoff 2 0 1 0
++ tee results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1.txt
+Mode=fair Lock=backoff N=2 W=0 Run=1
+THREAD,0,5629479
+THREAD,1,5523775
+Time: 1.000311 s
+Expected total: 11153254 Actual total: 11153254
+Expected histogram: 713808256 Actual histogram: 713808256
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.995615
+Context switches: 5
+Max/min: 1.019136
+Jain: 0.999910187
+Correctness: PASS
+CSV,backoff,2,NA,1,1.000311,5523775,5629479,1
+METRICS,11153254,11153254,11153254,713808256,713808256,0,1469598103934665603,1469598103934665603,1.995615,5,1.019136,0.999910187
++ '[' -f results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1.txt
++ csv=backoff,2,NA,1,1.000311,5523775,5629479,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1.txt
++ metrics=11153254,11153254,11153254,713808256,713808256,0,1469598103934665603,1469598103934665603,1.995615,5,1.019136,0.999910187
++ '[' 0 -eq 0 ']'
++ '[' -n backoff,2,NA,1,1.000311,5523775,5629479,1 ']'
++ '[' -n 11153254,11153254,11153254,713808256,713808256,0,1469598103934665603,1469598103934665603,1.995615,5,1.019136,0.999910187 ']'
++ echo backoff,2,NA,1,1.000311,5523775,5629479,1,fairness,pause,11153254,11153254,11153254,713808256,713808256,0,1469598103934665603,1469598103934665603,1.995615,5,1.019136,0.999910187
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/fairness_backoff_N2_pause_run1.txt
++ echo fairness,backoff,2,pause,1,0,5629479
++ IFS=,
++ read -r tag tid count
++ echo fairness,backoff,2,pause,1,1,5523775
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case fairness fair ticket 2 0 pause 1
++ local experiment=fairness
++ local mode=fair
++ local lock=ticket
++ local n=2
++ local w=0
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 0 -eq 0 ']'
++ F=NA
++ iters=0
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: fairness'
+EXPERIMENT: fairness
++ echo 'LOCK: ticket'
+LOCK: ticket
++ echo 'N: 2'
+N: 2
++ echo 'W: 0'
+W: 0
++ echo 'F: NA'
+F: NA
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fair' 'ticket' '2' '0' '1' '0')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fair ticket 2 0 1 0
++ tee results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1.txt
+Mode=fair Lock=ticket N=2 W=0 Run=1
+THREAD,0,2614654
+THREAD,1,2614999
+Time: 1.000341 s
+Expected total: 5229653 Actual total: 5229653
+Expected histogram: 334697792 Actual histogram: 334697792
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.993274
+Context switches: 6
+Max/min: 1.000132
+Jain: 0.999999996
+Correctness: PASS
+CSV,ticket,2,NA,1,1.000341,2614654,2614999,1
+METRICS,5229653,5229653,5229653,334697792,334697792,0,1469598103934665603,1469598103934665603,1.993274,6,1.000132,0.999999996
++ '[' -f results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1.txt
++ csv=ticket,2,NA,1,1.000341,2614654,2614999,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1.txt
++ metrics=5229653,5229653,5229653,334697792,334697792,0,1469598103934665603,1469598103934665603,1.993274,6,1.000132,0.999999996
++ '[' 0 -eq 0 ']'
++ '[' -n ticket,2,NA,1,1.000341,2614654,2614999,1 ']'
++ '[' -n 5229653,5229653,5229653,334697792,334697792,0,1469598103934665603,1469598103934665603,1.993274,6,1.000132,0.999999996 ']'
++ echo ticket,2,NA,1,1.000341,2614654,2614999,1,fairness,pause,5229653,5229653,5229653,334697792,334697792,0,1469598103934665603,1469598103934665603,1.993274,6,1.000132,0.999999996
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/fairness_ticket_N2_pause_run1.txt
++ echo fairness,ticket,2,pause,1,0,2614654
++ IFS=,
++ read -r tag tid count
++ echo fairness,ticket,2,pause,1,1,2614999
++ IFS=,
++ read -r tag tid count
++ for lock in $LOCKS
++ run_case fairness fair mutex 2 0 pause 1
++ local experiment=fairness
++ local mode=fair
++ local lock=mutex
++ local n=2
++ local w=0
++ local pause=pause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 0 -eq 0 ']'
++ F=NA
++ iters=0
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: fairness'
+EXPERIMENT: fairness
++ echo 'LOCK: mutex'
+LOCK: mutex
++ echo 'N: 2'
+N: 2
++ echo 'W: 0'
+W: 0
++ echo 'F: NA'
+F: NA
++ echo 'PAUSE: pause'
+PAUSE: pause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1
++ logfile=results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1.txt
++ cmd=('./task3_pause' 'fair' 'mutex' '2' '0' '1' '0')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_pause fair mutex 2 0 1 0
++ tee results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1.txt
+Mode=fair Lock=mutex N=2 W=0 Run=1
+THREAD,0,775113
+THREAD,1,762564
+Time: 1.000280 s
+Expected total: 1537677 Actual total: 1537677
+Expected histogram: 98411328 Actual histogram: 98411328
+Mismatched buckets: 0
+Expected max: 1469598103934665603 Actual max: 1469598103934665603
+CPU time (task-clock fallback, s): 1.964550
+Context switches: 1178
+Max/min: 1.016456
+Jain: 0.999933402
+Correctness: PASS
+CSV,mutex,2,NA,1,1.000280,762564,775113,1
+METRICS,1537677,1537677,1537677,98411328,98411328,0,1469598103934665603,1469598103934665603,1.964550,1178,1.016456,0.999933402
++ '[' -f results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1.txt
++ csv=mutex,2,NA,1,1.000280,762564,775113,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1.txt
++ metrics=1537677,1537677,1537677,98411328,98411328,0,1469598103934665603,1469598103934665603,1.964550,1178,1.016456,0.999933402
++ '[' 0 -eq 0 ']'
++ '[' -n mutex,2,NA,1,1.000280,762564,775113,1 ']'
++ '[' -n 1537677,1537677,1537677,98411328,98411328,0,1469598103934665603,1469598103934665603,1.964550,1178,1.016456,0.999933402 ']'
++ echo mutex,2,NA,1,1.000280,762564,775113,1,fairness,pause,1537677,1537677,1537677,98411328,98411328,0,1469598103934665603,1469598103934665603,1.964550,1178,1.016456,0.999933402
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/fairness_mutex_N2_pause_run1.txt
++ echo fairness,mutex,2,pause,1,0,775113
++ IFS=,
++ read -r tag tid count
++ echo fairness,mutex,2,pause,1,1,762564
++ IFS=,
++ read -r tag tid count
++ run_case test_fixed fixed ttas 2 10 nopause 1
++ local experiment=test_fixed
++ local mode=fixed
++ local lock=ttas
++ local n=2
++ local w=10
++ local pause=nopause
++ local run=1
++ local F
++ local logfile
++ local base
++ local status
++ local csv
++ local metrics
++ local result
++ local iters
++ iters=100000
++ '[' 10 -eq 0 ']'
++ '[' 10 -eq 1 ']'
++ F=0.1
++ echo ''
+
++ echo ======================================
+======================================
++ echo 'EXPERIMENT: test_fixed'
+EXPERIMENT: test_fixed
++ echo 'LOCK: ttas'
+LOCK: ttas
++ echo 'N: 2'
+N: 2
++ echo 'W: 10'
+W: 10
++ echo 'F: 0.1'
+F: 0.1
++ echo 'PAUSE: nopause'
+PAUSE: nopause
++ echo 'RUN: 1 / 1'
+RUN: 1 / 1
++ echo ======================================
+======================================
++ base=results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1
++ logfile=results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1.txt
++ cmd=('./task3_nopause' 'fixed' 'ttas' '2' '10' '1' '100000')
++ local cmd
++ '[' -n '' ']'
++ status=0
++ timeout --kill-after=5s 120s ./task3_nopause fixed ttas 2 10 1 100000
++ tee results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1.txt
+Mode=fixed Lock=ttas N=2 W=10 Run=1
+THREAD,0,50000
+THREAD,1,50000
+Time: 0.051082 s
+Expected total: 100000 Actual total: 100000
+Expected histogram: 6400000 Actual histogram: 6400000
+Mismatched buckets: 0
+Expected max: 18446411385454710307 Actual max: 18446411385454710307
+CPU time (task-clock fallback, s): 0.100163
+Context switches: 2
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,ttas,2,0.1,1,0.051082,50000,50000,1
+METRICS,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.100163,2,NA,NA
++ '[' -f results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1.perf.txt ']'
+++ sed -n 's/^CSV,//p' results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1.txt
++ csv=ttas,2,0.1,1,0.051082,50000,50000,1
+++ sed -n 's/^METRICS,//p' results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1.txt
++ metrics=100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.100163,2,NA,NA
++ '[' 0 -eq 0 ']'
++ '[' -n ttas,2,0.1,1,0.051082,50000,50000,1 ']'
++ '[' -n 100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.100163,2,NA,NA ']'
++ echo ttas,2,0.1,1,0.051082,50000,50000,1,test_fixed,nopause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.100163,2,NA,NA
++ IFS=,
++ read -r tag tid count
+++ grep '^THREAD,' results/task3_test_20261124_130038_391410/test_fixed_ttas_N2_nopause_run1.txt
++ echo test_fixed,ttas,2,nopause,1,0,50000
++ IFS=,
++ read -r tag tid count
++ echo test_fixed,ttas,2,nopause,1,1,50000
++ IFS=,
++ read -r tag tid count
++ echo ''
+
++ echo '===== ASSEMBLY EVIDENCE ====='
+===== ASSEMBLY EVIDENCE =====
++ for variant in pause nopause
++ echo ''
++ echo '===== pause ====='
++ grep -n -E '1099511628211|xchg|xadd|pause' results/task3_test_20261124_130038_391410/pause.s
++ tee results/task3_test_20261124_130038_391410/assembly_analysis.txt
+
+===== pause =====
+46:	movabsq	$1099511628211, %rdi
+180:	xchgl	backoff_flag(%rip), %eax
+211:	xchgl	ttas_flag(%rip), %eax
+228:	xchgb	tas_flag(%rip), %al
+248:	lock xaddl	%edx, next_ticket(%rip)
+801:	xchgl	go(%rip), %eax
+819:	xchgl	stop(%rip), %eax
++ echo '===== TAKE LOCK ====='
+===== TAKE LOCK =====
++ sed -n '/^take_lock:/,/\.size.*take_lock/p' results/task3_test_20261124_130038_391410/pause.s
+take_lock:
+.LFB5523:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L56
+	movl	lock_id(%rip), %eax
+	leaq	.L24(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L24:
+	.long	.L47-.L24
+	.long	.L48-.L24
+	.long	.L37-.L24
+	.long	.L25-.L24
+	.long	.L23-.L24
+	.text
+	.p2align 4,,10
+	.p2align 3
+.L56:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L37:
+	movl	$16, %edx
+	movl	$1, %ecx
+.L26:
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L32
+.L58:
+	movl	%ecx, %eax
+	xchgl	backoff_flag(%rip), %eax
+	testl	%eax, %eax
+	je	.L56
+	xorl	%eax, %eax
+	.p2align 4,,10
+	.p2align 3
+.L33:
+	rep nop
+	addl	$1, %eax
+	cmpl	%eax, %edx
+	jne	.L33
+	leal	(%rdx,%rdx), %eax
+	cmpl	$1024, %edx
+	cmovl	%eax, %edx
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	jne	.L58
+.L32:
+	rep nop
+	jmp	.L26
+	.p2align 4,,10
+	.p2align 3
+.L48:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L27:
+	movl	ttas_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L30
+	movl	%edx, %eax
+	xchgl	ttas_flag(%rip), %eax
+	testl	%eax, %eax
+	je	.L59
+.L30:
+	rep nop
+	jmp	.L27
+	.p2align 4,,10
+	.p2align 3
+.L47:
+	movl	$1, %edx
+	jmp	.L28
+	.p2align 4,,10
+	.p2align 3
+.L29:
+	rep nop
+.L28:
+	movl	%edx, %eax
+	xchgb	tas_flag(%rip), %al
+	testb	%al, %al
+	jne	.L29
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_lock@PLT
+	testl	%eax, %eax
+	jne	.L54
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	movl	$1, %edx
+	lock xaddl	%edx, next_ticket(%rip)
+	jmp	.L35
+	.p2align 4,,10
+	.p2align 3
+.L36:
+	rep nop
+.L35:
+	movl	now_serving(%rip), %eax
+	cmpl	%edx, %eax
+	jne	.L36
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L59:
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	take_lock.cold, @function
+take_lock.cold:
+.LFSB5523:
+.L54:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE5523:
+	.text
+	.size	take_lock, .-take_lock
++ echo '===== RELEASE LOCK ====='
+===== RELEASE LOCK =====
++ sed -n '/^release_lock:/,/\.size.*release_lock/p' results/task3_test_20261124_130038_391410/pause.s
+release_lock:
+.LFB5524:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L73
+	movl	lock_id(%rip), %eax
+	leaq	.L63(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L63:
+	.long	.L67-.L63
+	.long	.L66-.L63
+	.long	.L65-.L63
+	.long	.L64-.L63
+	.long	.L62-.L63
+	.text
+.L73:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L64:
+	lock addl	$1, now_serving(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L62:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_unlock@PLT
+	testl	%eax, %eax
+	jne	.L71
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L67:
+	movb	$0, tas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L66:
+	movl	$0, ttas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L65:
+	movl	$0, backoff_flag(%rip)
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	release_lock.cold, @function
+release_lock.cold:
+.LFSB5524:
+.L71:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE5524:
+	.text
+	.size	release_lock, .-release_lock
++ for variant in pause nopause
++ echo ''
++ echo '===== nopause ====='
+
+===== nopause =====
++ grep -n -E '1099511628211|xchg|xadd|pause' results/task3_test_20261124_130038_391410/nopause.s
+46:	movabsq	$1099511628211, %rdi
+178:	xchgl	backoff_flag(%rip), %eax
+193:	xchgl	ttas_flag(%rip), %eax
+205:	xchgb	tas_flag(%rip), %al
+225:	lock xaddl	%edx, next_ticket(%rip)
+768:	xchgl	go(%rip), %eax
+786:	xchgl	stop(%rip), %eax
++ echo '===== TAKE LOCK ====='
+===== TAKE LOCK =====
++ sed -n '/^take_lock:/,/\.size.*take_lock/p' results/task3_test_20261124_130038_391410/nopause.s
+take_lock:
+.LFB50:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L53
+	movl	lock_id(%rip), %eax
+	leaq	.L24(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L24:
+	.long	.L41-.L24
+	.long	.L42-.L24
+	.long	.L43-.L24
+	.long	.L25-.L24
+	.long	.L23-.L24
+	.text
+.L53:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L43:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L31:
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L31
+	movl	%edx, %eax
+	xchgl	backoff_flag(%rip), %eax
+	testl	%eax, %eax
+	jne	.L31
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L42:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L29:
+	movl	ttas_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L29
+	movl	%edx, %eax
+	xchgl	ttas_flag(%rip), %eax
+	testl	%eax, %eax
+	jne	.L29
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L41:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L28:
+	movl	%edx, %eax
+	xchgb	tas_flag(%rip), %al
+	testb	%al, %al
+	jne	.L28
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_lock@PLT
+	testl	%eax, %eax
+	jne	.L51
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	movl	$1, %edx
+	lock xaddl	%edx, next_ticket(%rip)
+	.p2align 4,,10
+	.p2align 3
+.L32:
+	movl	now_serving(%rip), %eax
+	cmpl	%edx, %eax
+	jne	.L32
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	take_lock.cold, @function
+take_lock.cold:
+.LFSB50:
+.L51:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE50:
+	.text
+	.size	take_lock, .-take_lock
++ echo '===== RELEASE LOCK ====='
+===== RELEASE LOCK =====
++ sed -n '/^release_lock:/,/\.size.*release_lock/p' results/task3_test_20261124_130038_391410/nopause.s
+release_lock:
+.LFB51:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L68
+	movl	lock_id(%rip), %eax
+	leaq	.L58(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L58:
+	.long	.L62-.L58
+	.long	.L61-.L58
+	.long	.L60-.L58
+	.long	.L59-.L58
+	.long	.L57-.L58
+	.text
+.L68:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L59:
+	lock addl	$1, now_serving(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L57:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_unlock@PLT
+	testl	%eax, %eax
+	jne	.L66
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L62:
+	movb	$0, tas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L61:
+	movl	$0, ttas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L60:
+	movl	$0, backoff_flag(%rip)
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	release_lock.cold, @function
+release_lock.cold:
+.LFSB51:
+.L66:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE51:
+	.text
+	.size	release_lock, .-release_lock
++ echo ''
+
++ echo '===== ALL RAW RESULTS ====='
+===== ALL RAW RESULTS =====
++ cat results/task3_test_20261124_130038_391410/runs.csv
+lock,N,F,run,time_s,ops_min,ops_max,ok,experiment,pause,ops_total,expected_total,actual_total,expected_hist,actual_hist,mismatched_buckets,expected_max,actual_max,cpu_time_s,context_switches,max_min,jain
+serial,1,0.1,1,0.104509,100000,100000,1,serial,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.104519,0,NA,NA
+tas,2,0.1,1,0.056994,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.108347,1,NA,NA
+ttas,2,0.1,1,0.059685,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115443,1,NA,NA
+backoff,2,0.1,1,0.058603,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.115680,1,NA,NA
+ticket,2,0.1,1,0.059160,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.113586,3,NA,NA
+mutex,2,0.1,1,0.060828,50000,50000,1,test_fixed,pause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.119267,46,NA,NA
+tas,2,NA,1,1.000296,2641040,2861356,1,fairness,pause,5502396,5502396,5502396,352153344,352153344,0,1469598103934665603,1469598103934665603,1.995843,2,1.083420,0.998399364
+ttas,2,NA,1,1.000210,3127799,5053100,1,fairness,pause,8180899,8180899,8180899,523577536,523577536,0,1469598103934665603,1469598103934665603,1.994943,7,1.615545,0.947521171
+backoff,2,NA,1,1.000311,5523775,5629479,1,fairness,pause,11153254,11153254,11153254,713808256,713808256,0,1469598103934665603,1469598103934665603,1.995615,5,1.019136,0.999910187
+ticket,2,NA,1,1.000341,2614654,2614999,1,fairness,pause,5229653,5229653,5229653,334697792,334697792,0,1469598103934665603,1469598103934665603,1.993274,6,1.000132,0.999999996
+mutex,2,NA,1,1.000280,762564,775113,1,fairness,pause,1537677,1537677,1537677,98411328,98411328,0,1469598103934665603,1469598103934665603,1.964550,1178,1.016456,0.999933402
+ttas,2,0.1,1,0.051082,50000,50000,1,test_fixed,nopause,100000,100000,100000,6400000,6400000,0,18446411385454710307,18446411385454710307,0.100163,2,NA,NA
++ echo ''
+
++ echo '===== PER-THREAD OPERATIONS ====='
+===== PER-THREAD OPERATIONS =====
++ cat results/task3_test_20261124_130038_391410/thread_counts.csv
+experiment,lock,N,pause,run,thread_id,operations
+serial,serial,1,pause,1,0,100000
+test_fixed,tas,2,pause,1,0,50000
+test_fixed,tas,2,pause,1,1,50000
+test_fixed,ttas,2,pause,1,0,50000
+test_fixed,ttas,2,pause,1,1,50000
+test_fixed,backoff,2,pause,1,0,50000
+test_fixed,backoff,2,pause,1,1,50000
+test_fixed,ticket,2,pause,1,0,50000
+test_fixed,ticket,2,pause,1,1,50000
+test_fixed,mutex,2,pause,1,0,50000
+test_fixed,mutex,2,pause,1,1,50000
+fairness,tas,2,pause,1,0,2641040
+fairness,tas,2,pause,1,1,2861356
+fairness,ttas,2,pause,1,0,5053100
+fairness,ttas,2,pause,1,1,3127799
+fairness,backoff,2,pause,1,0,5629479
+fairness,backoff,2,pause,1,1,5523775
+fairness,ticket,2,pause,1,0,2614654
+fairness,ticket,2,pause,1,1,2614999
+fairness,mutex,2,pause,1,0,775113
+fairness,mutex,2,pause,1,1,762564
+test_fixed,ttas,2,nopause,1,0,50000
+test_fixed,ttas,2,nopause,1,1,50000
++ echo ''
+
++ echo '===== ANALYSIS AND PLOTS ====='
+===== ANALYSIS AND PLOTS =====
++ python3 plots_task3.py results/task3_test_20261124_130038_391410
+
+===== SERIAL REFERENCE =====
+Median serial time: 0.104509
+
+=============================================
+Experiment: serial
+Lock: serial
+N: 1
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.104509
+Median CPU time: 0.104519
+Median context switches: 0.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: test_fixed
+Lock: tas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.056994
+Median CPU time: 0.108347
+Median context switches: 1.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.8336842474646453
+Karp-Flatt: 0.09070032246026671
+
+=============================================
+Experiment: test_fixed
+Lock: ttas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.059685
+Median CPU time: 0.115443
+Median context switches: 1.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.7510094663650835
+Karp-Flatt: 0.142198279574008
+
+=============================================
+Experiment: test_fixed
+Lock: backoff
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.058603
+Median CPU time: 0.11568
+Median context switches: 1.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.7833387369247309
+Karp-Flatt: 0.12149192892478156
+
+=============================================
+Experiment: test_fixed
+Lock: ticket
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.05916
+Median CPU time: 0.113586
+Median context switches: 3.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.7665483434753213
+Karp-Flatt: 0.1321512979743371
+
+=============================================
+Experiment: test_fixed
+Lock: mutex
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.060828
+Median CPU time: 0.119267
+Median context switches: 46.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 1.7181067929243112
+Karp-Flatt: 0.16407199379957693
+
+=============================================
+Experiment: fairness
+Lock: tas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000296
+Median CPU time: 1.995843
+Median context switches: 2.0
+Median total operations: 5502396.0
+Jain index: 0.998399364
+Max/min ratio: 1.08342
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: ttas
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.00021
+Median CPU time: 1.994943
+Median context switches: 7.0
+Median total operations: 8180899.0
+Jain index: 0.947521171
+Max/min ratio: 1.615545
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: backoff
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000311
+Median CPU time: 1.995615
+Median context switches: 5.0
+Median total operations: 11153254.0
+Jain index: 0.999910187
+Max/min ratio: 1.019136
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: ticket
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.000341
+Median CPU time: 1.993274
+Median context switches: 6.0
+Median total operations: 5229653.0
+Jain index: 0.999999996
+Max/min ratio: 1.000132
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: fairness
+Lock: mutex
+N: 2
+Pause: pause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 1.00028
+Median CPU time: 1.96455
+Median context switches: 1178.0
+Median total operations: 1537677.0
+Jain index: 0.999933402
+Max/min ratio: 1.016456
+Lock overhead (ns): None
+Speedup: None
+Karp-Flatt: None
+
+=============================================
+Experiment: test_fixed
+Lock: ttas
+N: 2
+Pause: nopause
+Runs: 1
+Passed: 1
+Wrong results: 0
+Timeouts: 0
+Other errors: 0
+Median time: 0.051082
+Median CPU time: 0.100163
+Median context switches: 2.0
+Median total operations: 100000.0
+Jain index: None
+Max/min ratio: None
+Lock overhead (ns): None
+Speedup: 2.045906581574723
+Karp-Flatt: -0.02243825890593154
+
+===== VALIDATION =====
+Total experiments: 12
+Correct experiments: 12
+SMALL TEST: PASS
+Saved: /hw1/answers/results/task3_test_20261124_130038_391410/plots/02_jain_fairness.png
+Saved: /hw1/answers/results/task3_test_20261124_130038_391410/plots/03_max_min_ratio.png
+Saved: /hw1/answers/results/task3_test_20261124_130038_391410/plots/04_fairness_operations.png
+
+==================================================
+TASK 3 ANALYSIS FINISHED
+==================================================
+Summary: /hw1/answers/results/task3_test_20261124_130038_391410/summary.csv
+Plots: /hw1/answers/results/task3_test_20261124_130038_391410/plots
++ echo ''
+
++ echo '===== FINAL SUMMARY ====='
+===== FINAL SUMMARY =====
++ cat results/task3_test_20261124_130038_391410/summary.csv
+experiment,lock,N,pause,runs,passed,wrong,timeouts,errors,all_correct,median_time_s,median_cpu_time_s,median_task_clock_ms,median_context_switches,median_operations,median_jain,median_max_min,lock_cost_ns,speedup,karp_flatt
+serial,serial,1,pause,1,1,0,0,0,True,0.104509,0.104519,104.519,0.0,100000.0,,,,,
+test_fixed,tas,2,pause,1,1,0,0,0,True,0.056994,0.108347,108.347,1.0,100000.0,,,,1.8336842474646453,0.09070032246026671
+test_fixed,ttas,2,pause,1,1,0,0,0,True,0.059685,0.115443,115.443,1.0,100000.0,,,,1.7510094663650835,0.142198279574008
+test_fixed,backoff,2,pause,1,1,0,0,0,True,0.058603,0.11568,115.68,1.0,100000.0,,,,1.7833387369247309,0.12149192892478156
+test_fixed,ticket,2,pause,1,1,0,0,0,True,0.05916,0.113586,113.58600000000001,3.0,100000.0,,,,1.7665483434753213,0.1321512979743371
+test_fixed,mutex,2,pause,1,1,0,0,0,True,0.060828,0.119267,119.267,46.0,100000.0,,,,1.7181067929243112,0.16407199379957693
+fairness,tas,2,pause,1,1,0,0,0,True,1.000296,1.995843,1995.843,2.0,5502396.0,0.998399364,1.08342,,,
+fairness,ttas,2,pause,1,1,0,0,0,True,1.00021,1.994943,1994.943,7.0,8180899.0,0.947521171,1.615545,,,
+fairness,backoff,2,pause,1,1,0,0,0,True,1.000311,1.995615,1995.615,5.0,11153254.0,0.999910187,1.019136,,,
+fairness,ticket,2,pause,1,1,0,0,0,True,1.000341,1.993274,1993.274,6.0,5229653.0,0.999999996,1.000132,,,
+fairness,mutex,2,pause,1,1,0,0,0,True,1.00028,1.96455,1964.55,1178.0,1537677.0,0.999933402,1.016456,,,
+test_fixed,ttas,2,nopause,1,1,0,0,0,True,0.051082,0.100163,100.163,2.0,100000.0,,,,2.045906581574723,-0.02243825890593154
++ echo ''
+
++ echo 'TASK 3 EXECUTION FINISHED'
+TASK 3 EXECUTION FINISHED
++ echo 'All results saved in: results/task3_test_20261124_130038_391410'
+All results saved in: results/task3_test_20261124_130038_391410

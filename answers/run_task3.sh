@@ -6,7 +6,7 @@ export LC_ALL=C
 
 cd "$(dirname "$0")"
 
-=
+
 
 ITERS=${ITERS:-20000000}
 
@@ -215,7 +215,7 @@ echo "lock,N,F,run,time_s,ops_min,ops_max,ok,experiment,pause,ops_total,expected
 echo "experiment,lock,N,pause,run,thread_id,operations" \
     > "$OUT/thread_counts.csv"
 
-=
+
 
 run_case()
 {

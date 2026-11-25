@@ -1,0 +1,392 @@
+
+===== pause =====
+46:	movabsq	$1099511628211, %rdi
+180:	xchgl	backoff_flag(%rip), %eax
+211:	xchgl	ttas_flag(%rip), %eax
+228:	xchgb	tas_flag(%rip), %al
+248:	lock xaddl	%edx, next_ticket(%rip)
+801:	xchgl	go(%rip), %eax
+819:	xchgl	stop(%rip), %eax
+===== TAKE LOCK =====
+take_lock:
+.LFB5523:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L56
+	movl	lock_id(%rip), %eax
+	leaq	.L24(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L24:
+	.long	.L47-.L24
+	.long	.L48-.L24
+	.long	.L37-.L24
+	.long	.L25-.L24
+	.long	.L23-.L24
+	.text
+	.p2align 4,,10
+	.p2align 3
+.L56:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L37:
+	movl	$16, %edx
+	movl	$1, %ecx
+.L26:
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L32
+.L58:
+	movl	%ecx, %eax
+	xchgl	backoff_flag(%rip), %eax
+	testl	%eax, %eax
+	je	.L56
+	xorl	%eax, %eax
+	.p2align 4,,10
+	.p2align 3
+.L33:
+	rep nop
+	addl	$1, %eax
+	cmpl	%eax, %edx
+	jne	.L33
+	leal	(%rdx,%rdx), %eax
+	cmpl	$1024, %edx
+	cmovl	%eax, %edx
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	jne	.L58
+.L32:
+	rep nop
+	jmp	.L26
+	.p2align 4,,10
+	.p2align 3
+.L48:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L27:
+	movl	ttas_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L30
+	movl	%edx, %eax
+	xchgl	ttas_flag(%rip), %eax
+	testl	%eax, %eax
+	je	.L59
+.L30:
+	rep nop
+	jmp	.L27
+	.p2align 4,,10
+	.p2align 3
+.L47:
+	movl	$1, %edx
+	jmp	.L28
+	.p2align 4,,10
+	.p2align 3
+.L29:
+	rep nop
+.L28:
+	movl	%edx, %eax
+	xchgb	tas_flag(%rip), %al
+	testb	%al, %al
+	jne	.L29
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_lock@PLT
+	testl	%eax, %eax
+	jne	.L54
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	movl	$1, %edx
+	lock xaddl	%edx, next_ticket(%rip)
+	jmp	.L35
+	.p2align 4,,10
+	.p2align 3
+.L36:
+	rep nop
+.L35:
+	movl	now_serving(%rip), %eax
+	cmpl	%edx, %eax
+	jne	.L36
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L59:
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	take_lock.cold, @function
+take_lock.cold:
+.LFSB5523:
+.L54:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE5523:
+	.text
+	.size	take_lock, .-take_lock
+===== RELEASE LOCK =====
+release_lock:
+.LFB5524:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L73
+	movl	lock_id(%rip), %eax
+	leaq	.L63(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L63:
+	.long	.L67-.L63
+	.long	.L66-.L63
+	.long	.L65-.L63
+	.long	.L64-.L63
+	.long	.L62-.L63
+	.text
+.L73:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L64:
+	lock addl	$1, now_serving(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L62:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_unlock@PLT
+	testl	%eax, %eax
+	jne	.L71
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L67:
+	movb	$0, tas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L66:
+	movl	$0, ttas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L65:
+	movl	$0, backoff_flag(%rip)
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	release_lock.cold, @function
+release_lock.cold:
+.LFSB5524:
+.L71:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE5524:
+	.text
+	.size	release_lock, .-release_lock
+
+===== nopause =====
+46:	movabsq	$1099511628211, %rdi
+178:	xchgl	backoff_flag(%rip), %eax
+193:	xchgl	ttas_flag(%rip), %eax
+205:	xchgb	tas_flag(%rip), %al
+225:	lock xaddl	%edx, next_ticket(%rip)
+768:	xchgl	go(%rip), %eax
+786:	xchgl	stop(%rip), %eax
+===== TAKE LOCK =====
+take_lock:
+.LFB50:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L53
+	movl	lock_id(%rip), %eax
+	leaq	.L24(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L24:
+	.long	.L41-.L24
+	.long	.L42-.L24
+	.long	.L43-.L24
+	.long	.L25-.L24
+	.long	.L23-.L24
+	.text
+.L53:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L43:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L31:
+	movl	backoff_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L31
+	movl	%edx, %eax
+	xchgl	backoff_flag(%rip), %eax
+	testl	%eax, %eax
+	jne	.L31
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L42:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L29:
+	movl	ttas_flag(%rip), %eax
+	cmpl	$1, %eax
+	je	.L29
+	movl	%edx, %eax
+	xchgl	ttas_flag(%rip), %eax
+	testl	%eax, %eax
+	jne	.L29
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L41:
+	movl	$1, %edx
+	.p2align 4,,10
+	.p2align 3
+.L28:
+	movl	%edx, %eax
+	xchgb	tas_flag(%rip), %al
+	testb	%al, %al
+	jne	.L28
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_lock@PLT
+	testl	%eax, %eax
+	jne	.L51
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	movl	$1, %edx
+	lock xaddl	%edx, next_ticket(%rip)
+	.p2align 4,,10
+	.p2align 3
+.L32:
+	movl	now_serving(%rip), %eax
+	cmpl	%edx, %eax
+	jne	.L32
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	take_lock.cold, @function
+take_lock.cold:
+.LFSB50:
+.L51:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE50:
+	.text
+	.size	take_lock, .-take_lock
+===== RELEASE LOCK =====
+release_lock:
+.LFB51:
+	.cfi_startproc
+	endbr64
+	cmpl	$4, lock_id(%rip)
+	ja	.L68
+	movl	lock_id(%rip), %eax
+	leaq	.L58(%rip), %rdx
+	movslq	(%rdx,%rax,4), %rax
+	addq	%rdx, %rax
+	notrack jmp	*%rax
+	.section	.rodata
+	.align 4
+	.align 4
+.L58:
+	.long	.L62-.L58
+	.long	.L61-.L58
+	.long	.L60-.L58
+	.long	.L59-.L58
+	.long	.L57-.L58
+	.text
+.L68:
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L59:
+	lock addl	$1, now_serving(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L57:
+	subq	$8, %rsp
+	.cfi_def_cfa_offset 16
+	leaq	mutex(%rip), %rdi
+	call	pthread_mutex_unlock@PLT
+	testl	%eax, %eax
+	jne	.L66
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 8
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L62:
+	movb	$0, tas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L61:
+	movl	$0, ttas_flag(%rip)
+	ret
+	.p2align 4,,10
+	.p2align 3
+.L60:
+	movl	$0, backoff_flag(%rip)
+	ret
+	.cfi_endproc
+	.section	.text.unlikely
+	.cfi_startproc
+	.type	release_lock.cold, @function
+release_lock.cold:
+.LFSB51:
+.L66:
+	.cfi_def_cfa_offset 16
+	call	abort@PLT
+	.cfi_endproc
+.LFE51:
+	.text
+	.size	release_lock, .-release_lock

@@ -1,0 +1,14 @@
+Mode=fixed Lock=mutex N=1 W=10 Run=3
+THREAD,0,20000000
+Time: 18.210050 s
+Expected total: 20000000 Actual total: 20000000
+Expected histogram: 1280000000 Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255 Actual max: 18446743191332063255
+CPU time (task-clock fallback, s): 18.204265
+Context switches: 43
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,mutex,1,0.1,3,18.210050,20000000,20000000,1
+METRICS,20000000,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,18.204265,43,NA,NA

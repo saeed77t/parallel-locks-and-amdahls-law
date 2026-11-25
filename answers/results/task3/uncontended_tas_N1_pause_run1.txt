@@ -1,0 +1,14 @@
+Mode=fixed Lock=tas N=1 W=10 Run=1
+THREAD,0,20000000
+Time: 17.904238 s
+Expected total: 20000000 Actual total: 20000000
+Expected histogram: 1280000000 Actual histogram: 1280000000
+Mismatched buckets: 0
+Expected max: 18446743191332063255 Actual max: 18446743191332063255
+CPU time (task-clock fallback, s): 17.897544
+Context switches: 33
+Max/min: NA
+Jain: NA
+Correctness: PASS
+CSV,tas,1,0.1,1,17.904238,20000000,20000000,1
+METRICS,20000000,20000000,20000000,1280000000,1280000000,0,18446743191332063255,18446743191332063255,17.897544,33,NA,NA
