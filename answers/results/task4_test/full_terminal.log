@@ -1,0 +1,527 @@
+===== SYSTEM INFORMATION =====
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           39 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   158
+Thread(s) per core:                      2
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                9
+BogoMIPS:                                5615.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt xsaveopt xsavec xgetbv1 xsaves md_clear flush_l1d arch_capabilities
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               128 KiB (4 instances)
+L1i cache:                               128 KiB (4 instances)
+L2 cache:                                1 MiB (4 instances)
+L3 cache:                                6 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Unknown: Dependent on hypervisor status
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      0    0 0:0:0:0          yes
+  2    0      0    1 1:1:1:0          yes
+  3    0      0    1 1:1:1:0          yes
+  4    0      0    2 2:2:2:0          yes
+  5    0      0    2 2:2:2:0          yes
+  6    0      0    3 3:3:3:0          yes
+  7    0      0    3 3:3:3:0          yes
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Governor unavailable
+
+===== EXPERIMENT SETTINGS =====
+Mode: test
+H: 8 | 2H: 16
+Threads: 1 2 4 8 16 
+Workloads (W): 1 10
+Locks: tas ttas backoff ticket mutex
+Iterations: 200000 | Repetitions: 1
+Perf unavailable. Using getrusage fallback.
+
+===== COMPILING TASK 4 (WITH -DUSE_PAUSE) =====
+
+===== GENERATING SERIAL REFERENCES =====
+Reference saved to results/task4_test/ref_W1.txt (W=1, iters=200000, total=200000)
+Reference saved to results/task4_test/ref_W10.txt (W=10, iters=200000, total=200000)
+
+===== SERIAL BASELINES =====
+
+--------------------------------------
+LOCK=serial | F=0.5 (W=1) | N=1 | RUN=1/1
+--------------------------------------
+Mode=serial Lock=serial N=1 W=1 F=0.5 Run=1
+Time: 0.041168 s | CPU: 0.041197 s | CtxSw: 0 | Mismatch: 0 | Status: PASS
+CSV,serial,1,0.5,1,0.041168,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.041197,0
+
+--------------------------------------
+LOCK=serial | F=0.1 (W=10) | N=1 | RUN=1/1
+--------------------------------------
+Mode=serial Lock=serial N=1 W=10 F=0.1 Run=1
+Time: 0.190843 s | CPU: 0.190833 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,serial,1,0.1,1,0.190843,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.190833,1
+
+===== TASK 4: AMDAHL SWEEP =====
+
+--------------------------------------
+LOCK=tas | F=0.5 (W=1) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=1 W=1 F=0.5 Run=1
+Time: 0.036958 s | CPU: 0.034903 s | CtxSw: 0 | Mismatch: 0 | Status: PASS
+CSV,tas,1,0.5,1,0.036958,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.034903,0
+
+--------------------------------------
+LOCK=tas | F=0.5 (W=1) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=2 W=1 F=0.5 Run=1
+Time: 0.045784 s | CPU: 0.087845 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,tas,2,0.5,1,0.045784,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.087845,2
+
+--------------------------------------
+LOCK=tas | F=0.5 (W=1) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=4 W=1 F=0.5 Run=1
+Time: 0.056975 s | CPU: 0.214198 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,tas,4,0.5,1,0.056975,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.214198,2
+
+--------------------------------------
+LOCK=tas | F=0.5 (W=1) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=8 W=1 F=0.5 Run=1
+Time: 0.077764 s | CPU: 0.562912 s | CtxSw: 169 | Mismatch: 0 | Status: PASS
+CSV,tas,8,0.5,1,0.077764,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.562912,169
+
+--------------------------------------
+LOCK=tas | F=0.5 (W=1) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=16 W=1 F=0.5 Run=1
+Time: 0.093288 s | CPU: 0.644107 s | CtxSw: 282 | Mismatch: 0 | Status: PASS
+CSV,tas,16,0.5,1,0.093288,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.644107,282
+
+--------------------------------------
+LOCK=ttas | F=0.5 (W=1) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=1 W=1 F=0.5 Run=1
+Time: 0.034205 s | CPU: 0.034008 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ttas,1,0.5,1,0.034205,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.034008,1
+
+--------------------------------------
+LOCK=ttas | F=0.5 (W=1) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=2 W=1 F=0.5 Run=1
+Time: 0.046233 s | CPU: 0.087489 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,ttas,2,0.5,1,0.046233,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.087489,2
+
+--------------------------------------
+LOCK=ttas | F=0.5 (W=1) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=4 W=1 F=0.5 Run=1
+Time: 0.041972 s | CPU: 0.143974 s | CtxSw: 3 | Mismatch: 0 | Status: PASS
+CSV,ttas,4,0.5,1,0.041972,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.143974,3
+
+--------------------------------------
+LOCK=ttas | F=0.5 (W=1) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=8 W=1 F=0.5 Run=1
+Time: 0.048823 s | CPU: 0.327978 s | CtxSw: 48 | Mismatch: 0 | Status: PASS
+CSV,ttas,8,0.5,1,0.048823,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.327978,48
+
+--------------------------------------
+LOCK=ttas | F=0.5 (W=1) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=16 W=1 F=0.5 Run=1
+Time: 0.055963 s | CPU: 0.344119 s | CtxSw: 106 | Mismatch: 0 | Status: PASS
+CSV,ttas,16,0.5,1,0.055963,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.344119,106
+
+--------------------------------------
+LOCK=backoff | F=0.5 (W=1) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=1 W=1 F=0.5 Run=1
+Time: 0.033954 s | CPU: 0.032413 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,backoff,1,0.5,1,0.033954,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.032413,2
+
+--------------------------------------
+LOCK=backoff | F=0.5 (W=1) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=2 W=1 F=0.5 Run=1
+Time: 0.040308 s | CPU: 0.077317 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,backoff,2,0.5,1,0.040308,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.077317,1
+
+--------------------------------------
+LOCK=backoff | F=0.5 (W=1) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=4 W=1 F=0.5 Run=1
+Time: 0.026710 s | CPU: 0.097382 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,backoff,4,0.5,1,0.026710,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.097382,1
+
+--------------------------------------
+LOCK=backoff | F=0.5 (W=1) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=8 W=1 F=0.5 Run=1
+Time: 0.027413 s | CPU: 0.122649 s | CtxSw: 8 | Mismatch: 0 | Status: PASS
+CSV,backoff,8,0.5,1,0.027413,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.122649,8
+
+--------------------------------------
+LOCK=backoff | F=0.5 (W=1) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=16 W=1 F=0.5 Run=1
+Time: 0.030961 s | CPU: 0.185490 s | CtxSw: 78 | Mismatch: 0 | Status: PASS
+CSV,backoff,16,0.5,1,0.030961,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.185490,78
+
+--------------------------------------
+LOCK=ticket | F=0.5 (W=1) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=1 W=1 F=0.5 Run=1
+Time: 0.035268 s | CPU: 0.032172 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ticket,1,0.5,1,0.035268,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.032172,1
+
+--------------------------------------
+LOCK=ticket | F=0.5 (W=1) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=2 W=1 F=0.5 Run=1
+Time: 0.094089 s | CPU: 0.181260 s | CtxSw: 0 | Mismatch: 0 | Status: PASS
+CSV,ticket,2,0.5,1,0.094089,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.181260,0
+
+--------------------------------------
+LOCK=ticket | F=0.5 (W=1) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=4 W=1 F=0.5 Run=1
+Time: 0.054073 s | CPU: 0.215914 s | CtxSw: 3 | Mismatch: 0 | Status: PASS
+CSV,ticket,4,0.5,1,0.054073,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.215914,3
+
+--------------------------------------
+LOCK=ticket | F=0.5 (W=1) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=8 W=1 F=0.5 Run=1
+Time: 0.619692 s | CPU: 4.243343 s | CtxSw: 3614 | Mismatch: 0 | Status: PASS
+CSV,ticket,8,0.5,1,0.619692,25000,25000,1
+METRICS,200000,12800000,12800000,0,4.243343,3614
+
+--------------------------------------
+LOCK=ticket | F=0.5 (W=1) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=16 W=1 F=0.5 Run=1
+PARALLEL_TIMEOUT
+RESULT: timeout (exit=124)
+
+--------------------------------------
+LOCK=mutex | F=0.5 (W=1) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=1 W=1 F=0.5 Run=1
+Time: 0.037697 s | CPU: 0.034611 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,mutex,1,0.5,1,0.037697,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.034611,2
+
+--------------------------------------
+LOCK=mutex | F=0.5 (W=1) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=2 W=1 F=0.5 Run=1
+Time: 0.094186 s | CPU: 0.179988 s | CtxSw: 141 | Mismatch: 0 | Status: PASS
+CSV,mutex,2,0.5,1,0.094186,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.179988,141
+
+--------------------------------------
+LOCK=mutex | F=0.5 (W=1) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=4 W=1 F=0.5 Run=1
+Time: 0.081276 s | CPU: 0.264956 s | CtxSw: 4374 | Mismatch: 0 | Status: PASS
+CSV,mutex,4,0.5,1,0.081276,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.264956,4374
+
+--------------------------------------
+LOCK=mutex | F=0.5 (W=1) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=8 W=1 F=0.5 Run=1
+Time: 0.106028 s | CPU: 0.554063 s | CtxSw: 13397 | Mismatch: 0 | Status: PASS
+CSV,mutex,8,0.5,1,0.106028,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.554063,13397
+
+--------------------------------------
+LOCK=mutex | F=0.5 (W=1) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=16 W=1 F=0.5 Run=1
+Time: 0.104631 s | CPU: 0.724694 s | CtxSw: 37475 | Mismatch: 0 | Status: PASS
+CSV,mutex,16,0.5,1,0.104631,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.724694,37475
+
+--------------------------------------
+LOCK=tas | F=0.1 (W=10) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=1 W=10 F=0.1 Run=1
+Time: 0.187530 s | CPU: 0.185102 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,tas,1,0.1,1,0.187530,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.185102,1
+
+--------------------------------------
+LOCK=tas | F=0.1 (W=10) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=2 W=10 F=0.1 Run=1
+Time: 0.107797 s | CPU: 0.213187 s | CtxSw: 5 | Mismatch: 0 | Status: PASS
+CSV,tas,2,0.1,1,0.107797,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.213187,5
+
+--------------------------------------
+LOCK=tas | F=0.1 (W=10) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=4 W=10 F=0.1 Run=1
+Time: 0.056912 s | CPU: 0.213112 s | CtxSw: 8 | Mismatch: 0 | Status: PASS
+CSV,tas,4,0.1,1,0.056912,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.213112,8
+
+--------------------------------------
+LOCK=tas | F=0.1 (W=10) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=8 W=10 F=0.1 Run=1
+Time: 0.071088 s | CPU: 0.495385 s | CtxSw: 90 | Mismatch: 0 | Status: PASS
+CSV,tas,8,0.1,1,0.071088,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.495385,90
+
+--------------------------------------
+LOCK=tas | F=0.1 (W=10) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=tas N=16 W=10 F=0.1 Run=1
+Time: 0.132923 s | CPU: 0.905596 s | CtxSw: 633 | Mismatch: 0 | Status: PASS
+CSV,tas,16,0.1,1,0.132923,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.905596,633
+
+--------------------------------------
+LOCK=ttas | F=0.1 (W=10) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=1 W=10 F=0.1 Run=1
+Time: 0.181380 s | CPU: 0.178590 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ttas,1,0.1,1,0.181380,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.178590,1
+
+--------------------------------------
+LOCK=ttas | F=0.1 (W=10) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=2 W=10 F=0.1 Run=1
+Time: 0.103980 s | CPU: 0.204368 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ttas,2,0.1,1,0.103980,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.204368,1
+
+--------------------------------------
+LOCK=ttas | F=0.1 (W=10) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=4 W=10 F=0.1 Run=1
+Time: 0.091108 s | CPU: 0.334032 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ttas,4,0.1,1,0.091108,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.334032,1
+
+--------------------------------------
+LOCK=ttas | F=0.1 (W=10) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=8 W=10 F=0.1 Run=1
+Time: 0.066200 s | CPU: 0.443545 s | CtxSw: 178 | Mismatch: 0 | Status: PASS
+CSV,ttas,8,0.1,1,0.066200,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.443545,178
+
+--------------------------------------
+LOCK=ttas | F=0.1 (W=10) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ttas N=16 W=10 F=0.1 Run=1
+Time: 0.163544 s | CPU: 1.153097 s | CtxSw: 543 | Mismatch: 0 | Status: PASS
+CSV,ttas,16,0.1,1,0.163544,12500,12500,1
+METRICS,200000,12800000,12800000,0,1.153097,543
+
+--------------------------------------
+LOCK=backoff | F=0.1 (W=10) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=1 W=10 F=0.1 Run=1
+Time: 0.183227 s | CPU: 0.180885 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,backoff,1,0.1,1,0.183227,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.180885,2
+
+--------------------------------------
+LOCK=backoff | F=0.1 (W=10) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=2 W=10 F=0.1 Run=1
+Time: 0.104424 s | CPU: 0.203541 s | CtxSw: 0 | Mismatch: 0 | Status: PASS
+CSV,backoff,2,0.1,1,0.104424,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.203541,0
+
+--------------------------------------
+LOCK=backoff | F=0.1 (W=10) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=4 W=10 F=0.1 Run=1
+Time: 0.057682 s | CPU: 0.222988 s | CtxSw: 2 | Mismatch: 0 | Status: PASS
+CSV,backoff,4,0.1,1,0.057682,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.222988,2
+
+--------------------------------------
+LOCK=backoff | F=0.1 (W=10) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=8 W=10 F=0.1 Run=1
+Time: 0.052968 s | CPU: 0.370571 s | CtxSw: 51 | Mismatch: 0 | Status: PASS
+CSV,backoff,8,0.1,1,0.052968,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.370571,51
+
+--------------------------------------
+LOCK=backoff | F=0.1 (W=10) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=backoff N=16 W=10 F=0.1 Run=1
+Time: 0.055617 s | CPU: 0.351514 s | CtxSw: 160 | Mismatch: 0 | Status: PASS
+CSV,backoff,16,0.1,1,0.055617,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.351514,160
+
+--------------------------------------
+LOCK=ticket | F=0.1 (W=10) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=1 W=10 F=0.1 Run=1
+Time: 0.182858 s | CPU: 0.180525 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ticket,1,0.1,1,0.182858,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.180525,1
+
+--------------------------------------
+LOCK=ticket | F=0.1 (W=10) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=2 W=10 F=0.1 Run=1
+Time: 0.109456 s | CPU: 0.214295 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,ticket,2,0.1,1,0.109456,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.214295,1
+
+--------------------------------------
+LOCK=ticket | F=0.1 (W=10) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=4 W=10 F=0.1 Run=1
+Time: 0.056083 s | CPU: 0.219854 s | CtxSw: 0 | Mismatch: 0 | Status: PASS
+CSV,ticket,4,0.1,1,0.056083,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.219854,0
+
+--------------------------------------
+LOCK=ticket | F=0.1 (W=10) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=8 W=10 F=0.1 Run=1
+Time: 0.204615 s | CPU: 1.486280 s | CtxSw: 445 | Mismatch: 0 | Status: PASS
+CSV,ticket,8,0.1,1,0.204615,25000,25000,1
+METRICS,200000,12800000,12800000,0,1.486280,445
+
+--------------------------------------
+LOCK=ticket | F=0.1 (W=10) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=ticket N=16 W=10 F=0.1 Run=1
+PARALLEL_TIMEOUT
+RESULT: timeout (exit=124)
+
+--------------------------------------
+LOCK=mutex | F=0.1 (W=10) | N=1 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=1 W=10 F=0.1 Run=1
+Time: 0.177627 s | CPU: 0.173861 s | CtxSw: 1 | Mismatch: 0 | Status: PASS
+CSV,mutex,1,0.1,1,0.177627,200000,200000,1
+METRICS,200000,12800000,12800000,0,0.173861,1
+
+--------------------------------------
+LOCK=mutex | F=0.1 (W=10) | N=2 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=2 W=10 F=0.1 Run=1
+Time: 0.116511 s | CPU: 0.229018 s | CtxSw: 76 | Mismatch: 0 | Status: PASS
+CSV,mutex,2,0.1,1,0.116511,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.229018,76
+
+--------------------------------------
+LOCK=mutex | F=0.1 (W=10) | N=4 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=4 W=10 F=0.1 Run=1
+Time: 0.092457 s | CPU: 0.334220 s | CtxSw: 1526 | Mismatch: 0 | Status: PASS
+CSV,mutex,4,0.1,1,0.092457,50000,50000,1
+METRICS,200000,12800000,12800000,0,0.334220,1526
+
+--------------------------------------
+LOCK=mutex | F=0.1 (W=10) | N=8 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=8 W=10 F=0.1 Run=1
+Time: 0.122319 s | CPU: 0.693976 s | CtxSw: 12522 | Mismatch: 0 | Status: PASS
+CSV,mutex,8,0.1,1,0.122319,25000,25000,1
+METRICS,200000,12800000,12800000,0,0.693976,12522
+
+--------------------------------------
+LOCK=mutex | F=0.1 (W=10) | N=16 | RUN=1/1
+--------------------------------------
+Mode=fixed Lock=mutex N=16 W=10 F=0.1 Run=1
+Time: 0.158158 s | CPU: 0.893323 s | CtxSw: 12369 | Mismatch: 0 | Status: PASS
+CSV,mutex,16,0.1,1,0.158158,12500,12500,1
+METRICS,200000,12800000,12800000,0,0.893323,12369
+
+===== RUNNING ANALYSIS AND PLOTS =====
+Serial baseline (F=0.5): 0.041168 s
+Serial baseline (F=0.1): 0.190843 s
+
+### Task 4 Table at N = H (8), F = 0.5
+| Lock | Median Time (s) | Speedup S(H) | Karp-Flatt e(H) | Context Switches | Task-Clock (ms) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| tas | 0.0778 | 0.529 | 2.0159 | 169.0 | 562.9 | 1/1 PASS |
+| ttas | 0.0488 | 0.843 | 1.2125 | 48.0 | 328.0 | 1/1 PASS |
+| backoff | 0.0274 | 1.502 | 0.6182 | 8.0 | 122.6 | 1/1 PASS |
+| ticket | 0.6197 | 0.066 | 17.0603 | 3614.0 | 4243.3 | 1/1 PASS |
+| mutex | 0.1060 | 0.388 | 2.8006 | 13397.0 | 554.1 | 1/1 PASS |
+
+### Task 4 Table at N = H (8), F = 0.1
+| Lock | Median Time (s) | Speedup S(H) | Karp-Flatt e(H) | Context Switches | Task-Clock (ms) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| tas | 0.0711 | 2.685 | 0.2829 | 90.0 | 495.4 | 1/1 PASS |
+| ttas | 0.0662 | 2.883 | 0.2536 | 178.0 | 443.5 | 1/1 PASS |
+| backoff | 0.0530 | 3.603 | 0.1743 | 51.0 | 370.6 | 1/1 PASS |
+| ticket | 0.2046 | 0.933 | 1.0825 | 445.0 | 1486.3 | 1/1 PASS |
+| mutex | 0.1223 | 1.560 | 0.5896 | 12522.0 | 694.0 | 1/1 PASS |
+
+Saved: /hw1/answers/results/task4_test/plots/speedup_F0.5.png
+Saved: /hw1/answers/results/task4_test/plots/karp_flatt_F0.5.png
+Saved: /hw1/answers/results/task4_test/plots/speedup_F0.1.png
+Saved: /hw1/answers/results/task4_test/plots/karp_flatt_F0.1.png
+
+TASK 4 ANALYSIS FINISHED
+Summary CSV: /hw1/answers/results/task4_test/summary.csv
+N=H Table: /hw1/answers/results/task4_test/table_N_H.txt
+Plots folder: /hw1/answers/results/task4_test/plots
+
+TASK 4 EXECUTION FINISHED
+All results saved in: results/task4_test

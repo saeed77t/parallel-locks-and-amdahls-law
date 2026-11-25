@@ -1,0 +1,4 @@
+Mode=fixed Lock=tas N=2 W=10 F=0.1 Run=1
+Time: 0.107797 s | CPU: 0.213187 s | CtxSw: 5 | Mismatch: 0 | Status: PASS
+CSV,tas,2,0.1,1,0.107797,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.213187,5

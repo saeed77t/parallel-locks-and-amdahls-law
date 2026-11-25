@@ -1,0 +1,4 @@
+Mode=fixed Lock=mutex N=2 W=1 F=0.5 Run=1
+Time: 0.094186 s | CPU: 0.179988 s | CtxSw: 141 | Mismatch: 0 | Status: PASS
+CSV,mutex,2,0.5,1,0.094186,100000,100000,1
+METRICS,200000,12800000,12800000,0,0.179988,141
