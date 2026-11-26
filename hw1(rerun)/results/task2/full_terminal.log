@@ -1,0 +1,147 @@
+make[1]: Entering directory '/hw1/hw1(rerun)'
+make[1]: Nothing to be done for 'all'.
+mkdir -p "results/asm"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -S task1a.c -o "results/asm/task1a.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=0 -S task2.c -o "results/asm/task2_plain.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=1 -S task2.c -o "results/asm/task2_volatile.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=2 -S task2.c -o "results/asm/task2_atomic.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task3.c -o "results/asm/task3_pause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -S task3.c -o "results/asm/task3_nopause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task4.c -o "results/asm/task4_pause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task5.c -o "results/asm/task5_pause.s"
+grep -n -C 12 "1099511628211" "results/asm/task4_pause.s" > "results/asm/private_work_inner_loop.s" || true
+grep -n "1099511628211" "results/asm/task1a.s" "results/asm/task4_pause.s" > "results/asm/hash_constant_check.txt" || true
+make[1]: Leaving directory '/hw1/hw1(rerun)'
+Reference saved to /hw1/hw1(rerun)/results/refs/ref_task2_W1.txt (W=1 iters=16000000)
+=== Task 2 | variant=plain | W=1 | run=1/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 1 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=2/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 2 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=3/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 3 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=4/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 4 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=5/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 5 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=6/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 6 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=7/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 7 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=8/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 8 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=9/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 9 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=plain | W=1 | run=10/10 (mask=0,2) ===
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 10 | Iters: 16000000
+PARALLEL_TIMEOUT
+=== Task 2 | variant=volatile | W=1 | run=1/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 1 | Iters: 16000000
+Time: 2.890023 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 5.775233 s | CtxSw: 14 | Status: FAIL
+CSV,peterson_volatile,2,0.5,1,2.890023,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,1,16000000,8000000,1024000000,1023962124,64,18446743028858223849,18446743028858223849,0
+=== Task 2 | variant=volatile | W=1 | run=2/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 2 | Iters: 16000000
+Time: 3.221126 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.430421 s | CtxSw: 10 | Status: FAIL
+CSV,peterson_volatile,2,0.5,2,3.221126,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,2,16000000,8000000,1024000000,1023932439,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=volatile | W=1 | run=3/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 3 | Iters: 16000000
+Time: 3.168901 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.334942 s | CtxSw: 10 | Status: FAIL
+CSV,peterson_volatile,2,0.5,3,3.168901,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,3,16000000,8000000,1024000000,1023971835,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=volatile | W=1 | run=4/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 4 | Iters: 16000000
+Time: 3.323021 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.640096 s | CtxSw: 10 | Status: FAIL
+CSV,peterson_volatile,2,0.5,4,3.323021,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,4,16000000,8000000,1024000000,1023950774,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=volatile | W=1 | run=5/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 5 | Iters: 16000000
+Time: 3.284069 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.549882 s | CtxSw: 12 | Status: FAIL
+CSV,peterson_volatile,2,0.5,5,3.284069,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,5,16000000,8000000,1024000000,1023948850,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=volatile | W=1 | run=6/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 6 | Iters: 16000000
+Time: 3.046945 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.084643 s | CtxSw: 11 | Status: FAIL
+CSV,peterson_volatile,2,0.5,6,3.046945,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,6,16000000,8000000,1024000000,1023960154,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=volatile | W=1 | run=7/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 7 | Iters: 16000000
+Time: 3.271786 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.532353 s | CtxSw: 13 | Status: FAIL
+CSV,peterson_volatile,2,0.5,7,3.271786,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,7,16000000,8000000,1024000000,1023960926,64,18446743028858223849,18446743028858223849,0
+=== Task 2 | variant=volatile | W=1 | run=8/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 8 | Iters: 16000000
+Time: 3.184359 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.355320 s | CtxSw: 15 | Status: FAIL
+CSV,peterson_volatile,2,0.5,8,3.184359,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,8,16000000,8000000,1024000000,1023944218,64,18446743028858223849,18446743028858223849,0
+=== Task 2 | variant=volatile | W=1 | run=9/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 9 | Iters: 16000000
+Time: 2.885912 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 5.747457 s | CtxSw: 13 | Status: FAIL
+CSV,peterson_volatile,2,0.5,9,2.885912,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,9,16000000,8000000,1024000000,1023962440,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=volatile | W=1 | run=10/10 (mask=0,2) ===
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 10 | Iters: 16000000
+Time: 3.097808 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 6.177035 s | CtxSw: 9 | Status: FAIL
+CSV,peterson_volatile,2,0.5,10,3.097808,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,10,16000000,8000000,1024000000,1023939704,64,18446743028858223849,18446741018804854860,0
+=== Task 2 | variant=atomic | W=1 | run=1/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 1 | Iters: 16000000
+Time: 3.191234 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.374082 s | CtxSw: 15 | Status: PASS
+CSV,peterson_atomic,2,0.5,1,3.191234,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,1,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=2/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 2 | Iters: 16000000
+Time: 3.245531 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.388412 s | CtxSw: 34 | Status: PASS
+CSV,peterson_atomic,2,0.5,2,3.245531,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,2,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=3/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 3 | Iters: 16000000
+Time: 3.060691 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.092345 s | CtxSw: 9 | Status: PASS
+CSV,peterson_atomic,2,0.5,3,3.060691,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,3,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=4/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 4 | Iters: 16000000
+Time: 3.259524 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.511154 s | CtxSw: 9 | Status: PASS
+CSV,peterson_atomic,2,0.5,4,3.259524,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,4,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=5/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 5 | Iters: 16000000
+Time: 3.352485 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.696100 s | CtxSw: 15 | Status: PASS
+CSV,peterson_atomic,2,0.5,5,3.352485,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,5,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=6/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 6 | Iters: 16000000
+Time: 2.850476 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 5.695480 s | CtxSw: 8 | Status: PASS
+CSV,peterson_atomic,2,0.5,6,2.850476,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,6,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=7/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 7 | Iters: 16000000
+Time: 3.110967 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.174542 s | CtxSw: 18 | Status: PASS
+CSV,peterson_atomic,2,0.5,7,3.110967,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,7,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=8/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 8 | Iters: 16000000
+Time: 3.245785 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.470646 s | CtxSw: 10 | Status: PASS
+CSV,peterson_atomic,2,0.5,8,3.245785,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,8,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=9/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 9 | Iters: 16000000
+Time: 3.395868 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.787007 s | CtxSw: 9 | Status: PASS
+CSV,peterson_atomic,2,0.5,9,3.395868,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,9,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+=== Task 2 | variant=atomic | W=1 | run=10/10 (mask=0,2) ===
+Lock: peterson_atomic | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 10 | Iters: 16000000
+Time: 3.179847 s | Expected: 16000000 | Actual: 16000000 | Mismatched buckets: 0 | CPU: 6.350921 s | CtxSw: 14 | Status: PASS
+CSV,peterson_atomic,2,0.5,10,3.179847,8000000,8000000,1
+DETAIL,peterson_atomic,1,0.5,10,16000000,16000000,1024000000,1024000000,0,18446743028858223849,18446743028858223849,1
+Saved Task 2 plots in /hw1/hw1(rerun)/results/plots
+Task 2 finished (main).

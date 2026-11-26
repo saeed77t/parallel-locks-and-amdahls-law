@@ -1,0 +1,97 @@
+========================================
+TASK 1A - CALIBRATION & SERIAL BASELINE (main)
+========================================
+Thu Nov 26 13:44:05 UTC 2026
+make[1]: Entering directory '/hw1/hw1(rerun)'
+make[1]: Nothing to be done for 'all'.
+mkdir -p "results/asm"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -S task1a.c -o "results/asm/task1a.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=0 -S task2.c -o "results/asm/task2_plain.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=1 -S task2.c -o "results/asm/task2_volatile.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=2 -S task2.c -o "results/asm/task2_atomic.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task3.c -o "results/asm/task3_pause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -S task3.c -o "results/asm/task3_nopause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task4.c -o "results/asm/task4_pause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task5.c -o "results/asm/task5_pause.s"
+grep -n -C 12 "1099511628211" "results/asm/task4_pause.s" > "results/asm/private_work_inner_loop.s" || true
+grep -n "1099511628211" "results/asm/task1a.s" "results/asm/task4_pause.s" > "results/asm/hash_constant_check.txt" || true
+make[1]: Leaving directory '/hw1/hw1(rerun)'
+Perf unavailable/denied; using getrusage(RUSAGE_THREAD) fallback.
+Task 1a Calibration: C=64, CAL_ITERS=2000000, TOTAL_ITERS=16000000, REPS=3
+CAL,0,1,64,13.656,89.633,0.867792
+CAL,0,2,64,12.048,80.013,0.869134
+CAL,0,3,64,11.944,77.784,0.866888
+CALSUM,0,64,12.048,80.013,0.869134
+CAL,1,1,64,82.517,89.355,0.519892
+CAL,1,2,64,78.587,95.250,0.547927
+CAL,1,3,64,83.173,84.724,0.504621
+CALSUM,1,64,82.517,89.355,0.519892
+CAL,2,1,64,157.707,84.658,0.349299
+CAL,2,2,64,156.990,91.233,0.367545
+CAL,2,3,64,167.854,89.124,0.346816
+CALSUM,2,64,157.707,89.124,0.361074
+CAL,3,1,64,258.165,88.091,0.254410
+CAL,3,2,64,244.193,86.946,0.262567
+CAL,3,3,64,249.640,84.058,0.251899
+CALSUM,3,64,249.640,86.946,0.258318
+CAL,4,1,64,325.049,82.462,0.202356
+CAL,4,2,64,321.242,87.348,0.213778
+CAL,4,3,64,305.844,78.763,0.204787
+CALSUM,4,64,321.242,82.462,0.204264
+CAL,5,1,64,404.005,86.274,0.175969
+CAL,5,2,64,426.571,81.845,0.160981
+CAL,5,3,64,405.564,81.497,0.167324
+CALSUM,5,64,405.564,81.845,0.167919
+CAL,6,1,64,497.075,85.940,0.147406
+CAL,6,2,64,487.202,94.913,0.163048
+CAL,6,3,64,500.881,87.404,0.148575
+CALSUM,6,64,497.075,87.404,0.149542
+CAL,7,1,64,567.849,88.546,0.134897
+CAL,7,2,64,562.220,88.818,0.136425
+CAL,7,3,64,584.962,90.323,0.133755
+CALSUM,7,64,567.849,88.818,0.135256
+CAL,8,1,64,647.044,79.133,0.108972
+CAL,8,2,64,634.196,88.747,0.122758
+CAL,8,3,64,665.645,93.467,0.123127
+CALSUM,8,64,647.044,88.747,0.120614
+CAL,9,1,64,725.240,89.768,0.110143
+CAL,9,2,64,723.247,77.645,0.096948
+CAL,9,3,64,704.909,83.880,0.106340
+CALSUM,9,64,723.247,83.880,0.103924
+CAL,10,1,64,782.891,90.032,0.103138
+CAL,10,2,64,801.737,81.235,0.092002
+CAL,10,3,64,788.911,78.827,0.090842
+CALSUM,10,64,788.911,81.235,0.093358
+CAL,11,1,64,860.304,85.196,0.090107
+CAL,11,2,64,857.889,93.455,0.098235
+CAL,11,3,64,936.486,91.416,0.088934
+CALSUM,11,64,860.304,91.416,0.096053
+CAL,12,1,64,1050.200,88.888,0.078035
+CAL,12,2,64,1001.165,92.105,0.084247
+CAL,12,3,64,1027.866,84.263,0.075767
+CALSUM,12,64,1027.866,88.888,0.079595
+
+=== Target F = 0.50 ===
+Initial a = 82.517 ns, T_C = 89.355 ns, Estimated W = 1, Selected W = 1
+Measured F = 0.5199 (|err| = 0.0199)
+
+=== Target F = 0.10 ===
+Initial a = 82.517 ns, T_C = 89.355 ns, Estimated W = 10, Selected W = 9
+Measured F = 0.1039 (|err| = 0.0039)
+CALIBRATED,W50=1,W10=9,F50=0.519892,F10=0.103924,ITERS=16000000
+Serial W=1 run=1 | Time=2.921720 s | Total=16000000 | HistSum=1024000000 | Status=PASS
+CSV,0.5,1,64,1,0.519892,2.921720,1
+Serial W=1 run=2 | Time=2.917099 s | Total=16000000 | HistSum=1024000000 | Status=PASS
+CSV,0.5,1,64,2,0.519892,2.917099,1
+Serial W=1 run=3 | Time=2.911134 s | Total=16000000 | HistSum=1024000000 | Status=PASS
+CSV,0.5,1,64,3,0.519892,2.911134,1
+Serial W=9 run=1 | Time=13.217754 s | Total=16000000 | HistSum=1024000000 | Status=PASS
+CSV,0.1,9,64,1,0.103924,13.217754,1
+Serial W=9 run=2 | Time=13.192335 s | Total=16000000 | HistSum=1024000000 | Status=PASS
+CSV,0.1,9,64,2,0.103924,13.192335,1
+Serial W=9 run=3 | Time=12.995686 s | Total=16000000 | HistSum=1024000000 | Status=PASS
+CSV,0.1,9,64,3,0.103924,12.995686,1
+
+Sink = 11054703935263071723
+Saved Task 1a plots in /hw1/hw1(rerun)/results/plots
+Task 1a finished (main). Calibrated W50=1 (F=0.519892), W10=9 (F=0.103924)

@@ -1,0 +1,70 @@
+make[1]: Entering directory '/hw1/hw1(rerun)'
+make[1]: Nothing to be done for 'all'.
+mkdir -p "results/asm"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -S task1a.c -o "results/asm/task1a.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=0 -S task2.c -o "results/asm/task2_plain.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=1 -S task2.c -o "results/asm/task2_volatile.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -DVARIANT=2 -S task2.c -o "results/asm/task2_atomic.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task3.c -o "results/asm/task3_pause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -S task3.c -o "results/asm/task3_nopause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task4.c -o "results/asm/task4_pause.s"
+gcc -std=c11 -O2 -Wall -Wextra -pthread -DUSE_PAUSE -S task5.c -o "results/asm/task5_pause.s"
+grep -n -C 12 "1099511628211" "results/asm/task4_pause.s" > "results/asm/private_work_inner_loop.s" || true
+grep -n "1099511628211" "results/asm/task1a.s" "results/asm/task4_pause.s" > "results/asm/hash_constant_check.txt" || true
+make[1]: Leaving directory '/hw1/hw1(rerun)'
+Task5a | Lock=ticket | Run=1 | Time=1.000120 s | Ops=27204683 (T0=13579829, T1=13624854) | ns/handoff=36.763 | CPUs=0->0;1->1 | Status=PASS
+CSV5A,ticket,2,1,1.000120,27204683,13579829,13624854,36.763,1.999582,3,0->0;1->1,1
+Task5a | Lock=ticket | Run=2 | Time=1.000071 s | Ops=38745468 (T0=19479283, T1=19266185) | ns/handoff=25.811 | CPUs=1->1;0->0 | Status=PASS
+CSV5A,ticket,2,2,1.000071,38745468,19479283,19266185,25.811,1.996943,14,1->1;0->0,1
+Task5a | Lock=ticket | Run=3 | Time=1.000075 s | Ops=35040269 (T0=17508980, T1=17531289) | ns/handoff=28.541 | CPUs=0->0;1->1 | Status=PASS
+CSV5A,ticket,2,3,1.000075,35040269,17508980,17531289,28.541,1.999027,7,0->0;1->1,1
+Task5a | Lock=ticket | Run=1 | Time=1.000071 s | Ops=24636886 (T0=12332755, T1=12304131) | ns/handoff=40.592 | CPUs=0->0;2->2 | Status=PASS
+CSV5A,ticket,2,1,1.000071,24636886,12332755,12304131,40.592,1.999747,8,0->0;2->2,1
+Task5a | Lock=ticket | Run=2 | Time=1.000072 s | Ops=14171866 (T0=7050764, T1=7121102) | ns/handoff=70.567 | CPUs=0->0;2->2 | Status=PASS
+CSV5A,ticket,2,2,1.000072,14171866,7050764,7121102,70.567,1.999818,4,0->0;2->2,1
+Task5a | Lock=ticket | Run=3 | Time=1.000075 s | Ops=22052008 (T0=11023163, T1=11028845) | ns/handoff=45.351 | CPUs=0->0;2->2 | Status=PASS
+CSV5A,ticket,2,3,1.000075,22052008,11023163,11028845,45.351,1.999879,2,0->0;2->2,1
+Task5a | Lock=ticket | Run=1 | Time=1.000195 s | Ops=14465375 (T0=7219598, T1=7245777) | ns/handoff=69.144 | CPUs=2->2;5->5 | Status=PASS
+CSV5A,ticket,2,1,1.000195,14465375,7219598,7245777,69.144,1.998214,0,2->2;5->5,1
+Task5a | Lock=ticket | Run=2 | Time=1.000206 s | Ops=13776554 (T0=6865746, T1=6910808) | ns/handoff=72.602 | CPUs=6->4;7->7 | Status=PASS
+CSV5A,ticket,2,2,1.000206,13776554,6865746,6910808,72.602,1.998425,5,6->4;7->7,1
+Task5a | Lock=ticket | Run=3 | Time=1.000131 s | Ops=19384718 (T0=9702531, T1=9682187) | ns/handoff=51.594 | CPUs=2->2;1->1 | Status=PASS
+CSV5A,ticket,2,3,1.000131,19384718,9702531,9682187,51.594,1.992753,6,2->2;1->1,1
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=200000000 | Run=1 | Time=0.542906 s | ns/inc(per-thread)=2.715 | ns/inc(aggregate)=1.357 | CPUs=0->0;2->2 | Status=PASS
+CSV5B,packed,2,64,200000000,1,0.542906,2.715,1.357,1.072537,34,0->0;2->2,1
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=200000000 | Run=2 | Time=0.548231 s | ns/inc(per-thread)=2.741 | ns/inc(aggregate)=1.371 | CPUs=0->0;2->2 | Status=PASS
+CSV5B,packed,2,64,200000000,2,0.548231,2.741,1.371,1.091620,1,0->0;2->2,1
+Task5b | Variant=packed | N=2 | Line=64 B | Iters=200000000 | Run=3 | Time=0.583159 s | ns/inc(per-thread)=2.916 | ns/inc(aggregate)=1.458 | CPUs=0->0;2->2 | Status=PASS
+CSV5B,packed,2,64,200000000,3,0.583159,2.916,1.458,1.159894,2,0->0;2->2,1
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=200000000 | Run=1 | Time=0.352771 s | ns/inc(per-thread)=1.764 | ns/inc(aggregate)=0.882 | CPUs=2->2;0->0 | Status=PASS
+CSV5B,padded,2,64,200000000,1,0.352771,1.764,0.882,0.699845,3,2->2;0->0,1
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=200000000 | Run=2 | Time=0.362743 s | ns/inc(per-thread)=1.814 | ns/inc(aggregate)=0.907 | CPUs=2->2;0->0 | Status=PASS
+CSV5B,padded,2,64,200000000,2,0.362743,1.814,0.907,0.715555,2,2->2;0->0,1
+Task5b | Variant=padded | N=2 | Line=64 B | Iters=200000000 | Run=3 | Time=0.348310 s | ns/inc(per-thread)=1.742 | ns/inc(aggregate)=0.871 | CPUs=0->0;2->2 | Status=PASS
+CSV5B,padded,2,64,200000000,3,0.348310,1.742,0.871,0.691809,1,0->0;2->2,1
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=200000000 | Run=1 | Time=0.738468 s | ns/inc(per-thread)=3.692 | ns/inc(aggregate)=0.923 | CPUs=6->6;2->0;4->2;4->4 | Status=PASS
+CSV5B,packed,4,64,200000000,1,0.738468,3.692,0.923,2.747639,13,6->6;2->0;4->2;4->4,1
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=200000000 | Run=2 | Time=0.708931 s | ns/inc(per-thread)=3.545 | ns/inc(aggregate)=0.886 | CPUs=2->6;0->0;6->4;6->2 | Status=PASS
+CSV5B,packed,4,64,200000000,2,0.708931,3.545,0.886,2.643091,17,2->6;0->0;6->4;6->2,1
+Task5b | Variant=packed | N=4 | Line=64 B | Iters=200000000 | Run=3 | Time=0.873323 s | ns/inc(per-thread)=4.367 | ns/inc(aggregate)=1.092 | CPUs=6->4;2->2;0->0;6->6 | Status=PASS
+CSV5B,packed,4,64,200000000,3,0.873323,4.367,1.092,2.981023,9,6->4;2->2;0->0;6->6,1
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=200000000 | Run=1 | Time=0.345075 s | ns/inc(per-thread)=1.725 | ns/inc(aggregate)=0.431 | CPUs=4->4;2->2;6->6;0->0 | Status=PASS
+CSV5B,padded,4,64,200000000,1,0.345075,1.725,0.431,1.363780,4,4->4;2->2;6->6;0->0,1
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=200000000 | Run=2 | Time=0.347094 s | ns/inc(per-thread)=1.735 | ns/inc(aggregate)=0.434 | CPUs=2->2;0->0;4->4;6->6 | Status=PASS
+CSV5B,padded,4,64,200000000,2,0.347094,1.735,0.434,1.351683,2,2->2;0->0;4->4;6->6,1
+Task5b | Variant=padded | N=4 | Line=64 B | Iters=200000000 | Run=3 | Time=0.342795 s | ns/inc(per-thread)=1.714 | ns/inc(aggregate)=0.428 | CPUs=2->2;0->0;4->4;6->6 | Status=PASS
+CSV5B,padded,4,64,200000000,3,0.342795,1.714,0.428,1.355724,7,2->2;0->0;4->4;6->6,1
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=200000000 | Run=1 | Time=1.652106 s | ns/inc(per-thread)=8.261 | ns/inc(aggregate)=1.033 | CPUs=5->5;2->5;7->7;1->6;3->3;4->4;0->1;0->6 | Status=PASS
+CSV5B,packed,8,64,200000000,1,1.652106,8.261,1.033,12.178339,2116,5->5;2->5;7->7;1->6;3->3;4->4;0->1;0->6,1
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=200000000 | Run=2 | Time=1.628104 s | ns/inc(per-thread)=8.141 | ns/inc(aggregate)=1.018 | CPUs=7->7;1->2;4->4;3->3;0->0;5->5;1->1;6->2 | Status=PASS
+CSV5B,packed,8,64,200000000,2,1.628104,8.141,1.018,12.162747,3014,7->7;1->2;4->4;3->3;0->0;5->5;1->1;6->2,1
+Task5b | Variant=packed | N=8 | Line=64 B | Iters=200000000 | Run=3 | Time=1.641273 s | ns/inc(per-thread)=8.206 | ns/inc(aggregate)=1.026 | CPUs=5->5;7->7;0->3;1->0;4->4;0->1;0->2;6->6 | Status=PASS
+CSV5B,packed,8,64,200000000,3,1.641273,8.206,1.026,12.016201,4554,5->5;7->7;0->3;1->0;4->4;0->1;0->2;6->6,1
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=200000000 | Run=1 | Time=0.423013 s | ns/inc(per-thread)=2.115 | ns/inc(aggregate)=0.264 | CPUs=2->2;4->4;0->0;7->7;1->1;3->3;5->5;6->6 | Status=PASS
+CSV5B,padded,8,64,200000000,1,0.423013,2.115,0.264,3.179447,430,2->2;4->4;0->0;7->7;1->1;3->3;5->5;6->6,1
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=200000000 | Run=2 | Time=0.408530 s | ns/inc(per-thread)=2.043 | ns/inc(aggregate)=0.255 | CPUs=5->5;0->0;6->6;1->1;3->3;4->4;0->7;2->2 | Status=PASS
+CSV5B,padded,8,64,200000000,2,0.408530,2.043,0.255,3.058803,252,5->5;0->0;6->6;1->1;3->3;4->4;0->7;2->2,1
+Task5b | Variant=padded | N=8 | Line=64 B | Iters=200000000 | Run=3 | Time=0.425354 s | ns/inc(per-thread)=2.127 | ns/inc(aggregate)=0.266 | CPUs=2->2;6->6;0->0;7->7;1->1;4->4;3->3;5->5 | Status=PASS
+CSV5B,padded,8,64,200000000,3,0.425354,2.127,0.266,3.103591,777,2->2;6->6;0->0;7->7;1->1;4->4;3->3;5->5,1
+Saved Task 5 plots in /hw1/hw1(rerun)/results/plots
+Task 5 finished (main).

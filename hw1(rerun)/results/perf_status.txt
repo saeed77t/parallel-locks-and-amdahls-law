@@ -1,0 +1,1 @@
+Perf unavailable/denied; using getrusage(RUSAGE_THREAD) fallback.

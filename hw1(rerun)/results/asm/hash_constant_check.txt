@@ -1,0 +1,2 @@
+results/asm/task1a.s:46:	movabsq	$1099511628211, %rdi
+results/asm/task4_pause.s:46:	movabsq	$1099511628211, %rdi

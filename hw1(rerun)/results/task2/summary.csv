@@ -1,0 +1,4 @@
+variant,runs,passed,wrong,timeouts,errors,median_time_s,time_lo,time_hi,median_lost_total_pct,lost_lo,lost_hi,valid_speedup
+plain,10,0,0,10,0,,0.0,0.0,,0.0,0.0,
+volatile,10,0,10,0,0,3.1766300000000003,0.2907180000000005,0.1463909999999995,50.0,0.0,0.0,
+atomic,10,10,0,0,0,3.2183825,0.36790650000000014,0.17748549999999996,0.0,0.0,0.0,0.9063866709441776

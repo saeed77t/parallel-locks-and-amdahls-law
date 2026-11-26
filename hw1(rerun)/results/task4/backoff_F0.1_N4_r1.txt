@@ -1,0 +1,4 @@
+Mode=fixed Lock=backoff N=4 W=9 F=0.1 Run=1
+Time: 3.888554 s | CPU: 15.532018 s | CtxSw: 51 | Mismatch: 0 | Status: PASS
+CSV,backoff,4,0.1,1,3.888554,4000000,4000000,1
+METRICS,16000000,1024000000,1024000000,0,15.532018,51

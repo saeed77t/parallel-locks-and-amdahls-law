@@ -1,0 +1,4 @@
+Lock: peterson_volatile | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 1 | Iters: 16000000
+Time: 2.890023 s | Expected: 16000000 | Actual: 8000000 | Mismatched buckets: 64 | CPU: 5.775233 s | CtxSw: 14 | Status: FAIL
+CSV,peterson_volatile,2,0.5,1,2.890023,8000000,8000000,0
+DETAIL,peterson_volatile,1,0.5,1,16000000,8000000,1024000000,1023962124,64,18446743028858223849,18446743028858223849,0

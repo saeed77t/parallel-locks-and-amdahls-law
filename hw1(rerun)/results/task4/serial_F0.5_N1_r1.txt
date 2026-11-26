@@ -1,0 +1,4 @@
+Mode=serial Lock=serial N=1 W=1 F=0.5 Run=1
+Time: 2.775105 s | CPU: 2.774354 s | CtxSw: 13 | Mismatch: 0 | Status: PASS
+CSV,serial,1,0.5,1,2.775105,16000000,16000000,1
+METRICS,16000000,1024000000,1024000000,0,2.774354,13

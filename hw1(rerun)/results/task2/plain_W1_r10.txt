@@ -1,0 +1,2 @@
+Lock: peterson_plain | Threads: 2 | W: 1 | C: 64 | F: 0.5 | Run: 10 | Iters: 16000000
+PARALLEL_TIMEOUT

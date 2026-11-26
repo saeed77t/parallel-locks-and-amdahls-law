@@ -1,0 +1,17 @@
+### Task 4 Table at N = H (8), F = 0.5 (T_serial = 2.7751 s)
+| Lock | Median Time (s) | Speedup S(H) | Karp-Flatt e(H) | Context Switches | Task-Clock / Worker CPU (ms, getrusage) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| tas | 5.7785 | 0.480 | 2.2369 | 6198.0 | 44505.4 | 3/3 PASS |
+| ttas | 4.3703 | 0.635 | 1.6569 | 7722.0 | 33611.8 | 3/3 PASS |
+| backoff | 2.1093 | 1.316 | 0.7258 | 3439.0 | 14995.6 | 3/3 PASS |
+| ticket | 10.3274 | 0.269 | 4.1102 | 12945.0 | 80805.8 | 3/3 PASS |
+| mutex | 8.9123 | 0.311 | 3.5275 | 1133487.0 | 47353.0 | 3/3 PASS |
+
+### Task 4 Table at N = H (8), F = 0.1 (T_serial = 13.1924 s)
+| Lock | Median Time (s) | Speedup S(H) | Karp-Flatt e(H) | Context Switches | Task-Clock / Worker CPU (ms, getrusage) | Status |
+|---|---:|---:|---:|---:|---:|---|
+| tas | 5.5456 | 2.379 | 0.3376 | 8483.0 | 43137.9 | 3/3 PASS |
+| ttas | 4.5669 | 2.889 | 0.2528 | 6822.0 | 34681.7 | 3/3 PASS |
+| backoff | 4.1942 | 3.145 | 0.2205 | 6150.0 | 32249.5 | 3/3 PASS |
+| ticket | 7.8359 | 1.684 | 0.5360 | 9194.0 | 61425.0 | 3/3 PASS |
+| mutex | 10.3339 | 1.277 | 0.7524 | 1058262.0 | 59228.8 | 3/3 PASS |
