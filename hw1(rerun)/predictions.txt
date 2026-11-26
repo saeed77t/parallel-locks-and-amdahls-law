@@ -1,0 +1,82 @@
+PRE-TASK 4 – PERFORMANCE AND FAIRNESS PREDICTIONS
+Before running the Task 4 experimental sweep, I expect overall speedup to be tightly limited for (F=0.5) due to the large serial fraction, and significantly higher for (F=0.1), where a larger proportion of private computation can execute in parallel. As the number of threads increases, I expect synchronization overhead, cache-coherence traffic, and scheduling costs to reduce parallel efficiency. In particular, at (N=2H) (16 threads), performance may deteriorate due to oversubscription and potential lock-holder preemption.
+TAS (Test-and-Set)
+I expect TAS to exhibit relatively poor speedup as (N) increases because every waiting thread repeatedly executes atomic test-and-set operations, generating substantial cache-line invalidation traffic. Consequently, its Karp–Flatt metric (e(N)) is expected to increase with (N), particularly at (F=0.5), where lock contention is expected to be higher. Because TAS has no queuing mechanism, it does not guarantee fair lock acquisition. Therefore, fairness is expected to be relatively poor under contention, and some threads may experience substantially longer waiting times or starvation.
+TTAS (Test-and-Test-and-Set)
+I expect TTAS to achieve better speedup than TAS because waiting threads initially spin using read-only loads, reducing unnecessary cache-coherence traffic until the lock becomes available. Its Karp–Flatt metric should therefore increase more slowly than that of TAS under comparable conditions. However, TTAS will still experience increased overhead at higher thread counts due to the potential thundering herd of atomic exchanges when the lock is released. Fairness will likely remain limited because TTAS does not enforce FIFO ordering, allowing some threads to acquire the lock repeatedly before others.
+TTAS + Exponential Backoff
+I expect TTAS with exponential backoff to achieve the highest speedup among the spinlocks under moderate-to-heavy contention ((N=4,8)) by staggering retry attempts and reducing cache-coherence traffic. Its Karp–Flatt metric should remain comparatively lower than those of TAS and basic TTAS up to (N=H), although it may increase at (N=16) due to oversubscription and scheduling overhead. Fairness may improve relative to plain TTAS because delaying retries can provide other waiting threads with opportunities to acquire the lock. However, it still lacks strict FIFO guarantees, so equal waiting times are not guaranteed.
+Ticket Lock
+I expect Ticket Lock to provide the strongest fairness, with Jain's fairness index potentially approaching 1, because it enforces strict FIFO ordering among lock requests. Its speedup should be competitive at low thread counts, but its Karp–Flatt metric will likely increase as (N) approaches (H) because all waiting threads repeatedly poll the shared now_serving counter, generating cache-coherence traffic. At (N=2H) (16 threads), I expect performance to deteriorate due to oversubscription and possible lock-holder preemption. If the thread whose ticket is currently being served is preempted, all subsequent threads must continue waiting, potentially creating a lock convoy effect.
+pthread_mutex_t
+I expect pthread_mutex_t to have slightly higher acquisition and release overhead at low contention ((N=1,2)), but to remain comparatively stable under heavy contention, particularly at (N=2H) (16 threads). Its Karp–Flatt metric may remain relatively moderate compared with heavily contended spinlocks if blocking avoids excessive busy-waiting. At (N=16), waiting threads may be put to sleep rather than continuously spinning, potentially resulting in more context switches but lower wasted CPU time (task-clock) than spinlocks. Its fairness may be more consistent than that of non-queuing spinlocks, although FIFO ordering and equal waiting times are not guaranteed by POSIX mutexes or the operating-system scheduler.
+Overall Expected Outcome
+I expect TTAS with exponential backoff to provide the best throughput among the spinlocks under moderate-to-heavy contention, while Ticket Lock should provide the strongest fairness guarantees. The relative performance of pthread_mutex_t and the spinlocks will depend on the degree of contention and the overhead of blocking and waking threads. These predictions will be evaluated using measured execution time, speedup, Karp–Flatt metric, CPU utilization, context switches, and Jain's fairness index.
+
+
+
+
+##############################
+explain in farsi 
+
+پیش از اجرای آزمایش‌های تسک ۴، انتظار دارم که حداکثر سرعت‌دهی (Speedup) برای \(F=0.5\) به دلیل بزرگ بودن بخش سری برنامه محدود باشد؛ در مقابل، برای \(F=0.1\)، به دلیل بیشتر بودن سهم محاسبات خصوصی که قابلیت اجرای موازی دارند، انتظار سرعت‌دهی بالاتری دارم.
+
+با افزایش تعداد نخ‌ها (Threads)، انتظار دارم سربار همگام‌سازی (Synchronization Overhead)، ترافیک انسجام حافظه نهان (Cache-Coherence Traffic) و هزینه‌های زمان‌بندی (Scheduling Costs)، کارایی اجرای موازی را کاهش دهند. به‌خصوص در \(N=2H\)، یعنی ۱۶ نخ، ممکن است عملکرد به دلیل بیش‌اشتراکی منابع پردازنده (Oversubscription) و احتمال خارج شدن نخ دارنده قفل از پردازنده (Lock-holder Preemption) کاهش یابد.
+
+### ۱. TAS (Test-and-Set)
+
+انتظار دارم با افزایش تعداد نخ‌ها، TAS سرعت‌دهی نسبتاً ضعیفی داشته باشد؛ زیرا تمام نخ‌های منتظر، به‌طور مکرر عملیات اتمیک Test-and-Set را اجرا می‌کنند. این مسئله باعث ایجاد ترافیک قابل‌توجهی در سطح انسجام حافظه نهان و بی‌اعتبار شدن مکرر خطوط کش (Cache-line Invalidation) می‌شود.
+
+در نتیجه، انتظار دارم معیار Karp–Flatt یعنی \(e(N)\)، با افزایش تعداد نخ‌ها افزایش یابد؛ به‌خصوص در \(F=0.5\) که میزان رقابت برای دستیابی به قفل بیشتر است.
+
+از آنجا که TAS هیچ سازوکار صف‌بندی ندارد، ترتیب عادلانه‌ای برای دستیابی نخ‌ها به قفل تضمین نمی‌کند. بنابراین، انتظار دارم در شرایط رقابت شدید، عدالت نسبتاً ضعیفی داشته باشد و برخی نخ‌ها زمان انتظار بسیار بیشتری را تجربه کنند یا حتی با احتمال گرسنگی (Starvation) مواجه شوند.
+
+### ۲. TTAS (Test-and-Test-and-Set)
+
+انتظار دارم TTAS نسبت به TAS سرعت‌دهی بهتری داشته باشد؛ زیرا نخ‌های منتظر در ابتدا با استفاده از عملیات خواندن (Read-only Loads) وضعیت قفل را بررسی می‌کنند. این کار باعث کاهش ترافیک غیرضروری انسجام حافظه نهان می‌شود تا زمانی که قفل آزاد شود.
+
+بنابراین، انتظار دارم معیار Karp–Flatt در شرایط مشابه، با شیب کمتری نسبت به TAS افزایش یابد.
+
+بااین‌حال، TTAS همچنان در تعداد نخ‌های بالاتر با سربار بیشتری مواجه خواهد شد؛ زیرا هنگام آزاد شدن قفل، ممکن است تعداد زیادی از نخ‌ها به‌طور هم‌زمان برای تصاحب آن تلاش کنند. این پدیده به Thundering Herd معروف است.
+
+از نظر عدالت، انتظار دارم TTAS همچنان محدودیت داشته باشد؛ زیرا ترتیب FIFO را تضمین نمی‌کند و ممکن است برخی نخ‌ها چندین بار پیش از سایر نخ‌ها قفل را تصاحب کنند.
+
+### ۳. TTAS همراه با Exponential Backoff
+
+انتظار دارم TTAS همراه با Exponential Backoff در میان قفل‌های چرخشی (Spinlocks)، تحت شرایط رقابت متوسط تا شدید، به‌خصوص در \(N=4,8\)، بهترین سرعت‌دهی را داشته باشد.
+
+دلیل این پیش‌بینی آن است که روش Backoff تلاش مجدد نخ‌ها برای تصاحب قفل را با تأخیرهای افزایشی از یکدیگر جدا می‌کند. در نتیجه، تعداد تلاش‌های هم‌زمان برای تصاحب قفل و ترافیک انسجام حافظه نهان کاهش می‌یابد.
+
+انتظار دارم معیار Karp–Flatt این روش تا \(N=H\)، نسبت به TAS و TTAS معمولی مقدار کمتری داشته باشد؛ هرچند در \(N=16\)، به دلیل بیش‌اشتراکی منابع و سربار زمان‌بندی، ممکن است افزایش یابد.
+
+از نظر عدالت، ممکن است این روش نسبت به TTAS معمولی عملکرد بهتری داشته باشد؛ زیرا تأخیر در تلاش مجدد می‌تواند فرصت بیشتری برای دستیابی سایر نخ‌ها به قفل ایجاد کند. بااین‌حال، این روش نیز تضمین ترتیب FIFO ندارد و زمان انتظار برابر برای تمام نخ‌ها را تضمین نمی‌کند.
+
+### ۴. Ticket Lock
+
+انتظار دارم Ticket Lock بالاترین سطح عدالت را داشته باشد و شاخص عدالت جین (Jain's Fairness Index) آن به عدد ۱ نزدیک شود؛ زیرا این روش ترتیب FIFO را برای درخواست‌های قفل تضمین می‌کند.
+
+انتظار دارم سرعت‌دهی آن در تعداد نخ‌های پایین رقابتی باشد؛ اما با نزدیک شدن \(N\) به \(H\)، معیار Karp–Flatt افزایش یابد. دلیل آن این است که تمام نخ‌های منتظر به‌طور مکرر متغیر مشترک `now_serving` را بررسی می‌کنند که می‌تواند باعث ایجاد ترافیک انسجام حافظه نهان شود.
+
+در \(N=2H\)، یعنی ۱۶ نخ، انتظار دارم عملکرد به دلیل بیش‌اشتراکی منابع و احتمال خارج شدن نخ دارنده قفل از پردازنده کاهش یابد.
+
+اگر نخی که نوبت آن برای تصاحب قفل فرا رسیده است، از پردازنده خارج شود، تمام نخ‌های دارای شماره بلیت بعدی مجبور خواهند بود تا زمان بازگشت آن نخ منتظر بمانند. این وضعیت می‌تواند باعث ایجاد پدیده Lock Convoy شود.
+
+### ۵. pthread_mutex_t
+
+انتظار دارم `pthread_mutex_t` در شرایط رقابت کم، یعنی \(N=1,2\)، به دلیل سربار بیشتر عملیات دریافت و آزادسازی قفل، عملکرد کمی ضعیف‌تری داشته باشد.
+
+بااین‌حال، انتظار دارم تحت شرایط رقابت شدید، به‌خصوص در \(N=2H\)، عملکرد نسبتاً پایدارتری داشته باشد.
+
+در صورتی که مکانیزم انتظار مسدودشونده (Blocking) بتواند از چرخش بیهوده نخ‌ها جلوگیری کند، ممکن است معیار Karp–Flatt آن در مقایسه با Spinlockهای تحت رقابت شدید، نسبتاً کمتر باقی بماند.
+
+در \(N=16\)، ممکن است نخ‌های منتظر به‌جای ادامه چرخش و مصرف مداوم پردازنده، به حالت خواب (Sleep) بروند. این مسئله می‌تواند باعث افزایش تعداد Context Switchها شود، اما در عین حال، زمان مصرف‌شده بیهوده توسط پردازنده (Task-clock) را نسبت به Spinlockها کاهش دهد.
+
+از نظر عدالت، انتظار دارم رفتار آن نسبت به Spinlockهای فاقد صف‌بندی، در برخی شرایط باثبات‌تر باشد؛ بااین‌حال، ترتیب FIFO و زمان انتظار برابر برای همه نخ‌ها توسط POSIX Mutex یا زمان‌بند سیستم‌عامل تضمین نمی‌شود.
+
+### نتیجه‌گیری کلی و پیش‌بینی نهایی
+
+انتظار دارم TTAS همراه با Exponential Backoff در میان Spinlockها، تحت شرایط رقابت متوسط تا شدید، بهترین توان عملیاتی (Throughput) را ارائه دهد؛ در مقابل، Ticket Lock باید قوی‌ترین تضمین عدالت را فراهم کند.
+
+عملکرد نسبی `pthread_mutex_t` در مقایسه با Spinlockها به میزان رقابت برای قفل و سربار مسدودسازی و بیدار کردن نخ‌ها بستگی خواهد داشت.
+
+در نهایت، این پیش‌بینی‌ها با استفاده از زمان اجرای اندازه‌گیری‌شده، Speedup، معیار Karp–Flatt، میزان استفاده از پردازنده، تعداد Context Switchها و شاخص عدالت جین ارزیابی و با نتایج واقعی آزمایش‌ها مقایسه خواهند شد.
